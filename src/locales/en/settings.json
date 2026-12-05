@@ -7,5 +7,7 @@
   "apiKeyPlaceholder": "sk-ant-…",
   "apiKeyHint": "Create a key in the Claude Console (platform.claude.com). It is stored on this device only. Letter contents are sent to Anthropic only when you use the assistant.",
   "apiKeySaved": "Saved",
-  "apiKeyRemove": "Remove"
+  "apiKeyRemove": "Remove",
+  "addressSearchLabel": "Online address search for recipients",
+  "addressSearchHint": "Suggests addresses from OpenStreetMap while you type (via Komoot's public Photon service). Your search text is sent to photon.komoot.io. Previous recipients are always suggested offline."
 }

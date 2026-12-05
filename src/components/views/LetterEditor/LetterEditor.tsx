@@ -81,6 +81,7 @@ export function LetterEditor() {
         <SplitterPanel size={50} minSize={30} className="p-4 bg-white">
           <LetterEditorForm
             data={letterData}
+            draftId={id}
             onUpdate={handleUpdate}
             onFocusField={setFocusedField}
             onApplyAssistant={handleApplyAssistant}

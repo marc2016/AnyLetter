@@ -264,3 +264,54 @@ html, body, #root {
 .ai-assistant-result-body p:last-child {
   margin-bottom: 0;
 }
+
+.recipient-search .p-inputtext {
+  padding-left: 2.25rem;
+}
+
+.recipient-search-wrapper {
+  position: relative;
+}
+
+.recipient-search-wrapper > .pi-search {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  color: var(--text-color-secondary);
+  pointer-events: none;
+}
+
+.recipient-search-panel .p-autocomplete-item {
+  white-space: normal;
+}
+
+.recipient-search-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.recipient-search-item .pi {
+  margin-top: 0.2rem;
+}
+
+.recipient-search-item-text {
+  min-width: 0;
+}
+
+.recipient-search-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.recipient-search-attribution {
+  text-transform: none;
+  font-weight: 400;
+  color: var(--text-color-secondary);
+}

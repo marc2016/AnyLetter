@@ -7,5 +7,12 @@
   "date": "Datum",
   "subject": "Betreff",
   "content": "Inhalt",
-  "footer": "Fußzeile"
+  "footer": "Fußzeile",
+  "recipientSearch": {
+    "label": "Empfänger suchen",
+    "placeholder": "Empfänger suchen (bisherige Briefe) …",
+    "placeholderOnline": "Empfänger oder Adresse suchen …",
+    "previous": "Bisherige Empfänger",
+    "addresses": "Adressen"
+  }
 }

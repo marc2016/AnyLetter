@@ -12,6 +12,7 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 - Felder: Absender, Empfänger, Notizblock, Infoblock, Datum, Betreff, Inhalt (Rich Text), Fußzeile
 - **Live-Aktualisierung** der Vorschau beim Tippen
 - Hervorhebung des zugehörigen Vorschau-Bereichs beim Fokus auf ein Feld
+- **Empfänger-Suche:** schlägt Empfänger aus bisherigen Briefen vor (offline); optional zusätzlich Adressen aus OpenStreetMap über den öffentlichen Dienst [Photon](https://photon.komoot.io) (Einstellungen → Online-Adresssuche, standardmäßig aus)
 - Layout nach DIN 5008: Absenderzeile, Adressfenster, Falzmarken (87 mm / 192 mm), Lochmarke (148,5 mm), Seitennummerierung
 
 ### Datei-Explorer
@@ -32,7 +33,7 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 - **Übersetzen:** Betreff und Inhalt ins Deutsche oder Englische
 - Ergebnis erscheint erst als Vorschau und wird nur auf „Übernehmen“ in den Brief geschrieben
 - Benötigt einen eigenen **Anthropic-API-Schlüssel** (Einstellungen → KI-Assistent); er wird nur lokal gespeichert
-- Briefinhalte werden **nur beim Generieren** an die Anthropic-API gesendet; ohne Schlüssel bleibt die App komplett offline
+- Briefinhalte werden **nur beim Generieren** an die Anthropic-API gesendet; ohne Schlüssel (und ohne Online-Adresssuche) bleibt die App komplett offline
 
 ### Lokale Speicherung
 
@@ -108,7 +109,7 @@ Installierbare Artefakte liegen nach `npm run build:desktop` unter `src-tauri/ta
 
 ## Datenspeicherung
 
-Der Anthropic-API-Schlüssel und die Sprachwahl liegen im lokalen Speicher der App-Webview.
+Der Anthropic-API-Schlüssel, die Sprachwahl und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
 
 Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abgelegt (Tauri `AppData`, Unterordner `drafts`). Jede Entwurfs- oder Ordner-Datei ist ein JSON-Dokument mit Metadaten (`id`, `parentId`, `createdAt`, `updatedAt`) und den Brief-Feldern.
 
@@ -118,6 +119,7 @@ Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abge
 src/                 React-App (Views, Komponenten, Hooks)
 src/pdf/             DIN-Layout und PDF-Generierung
 src/ai/              KI-Assistent (Prompts, Claude-Anbindung, API-Schlüssel)
+src/recipients/      Empfänger-Vorschläge (bisherige Briefe, Photon-Adresssuche)
 src/locales/         Übersetzungen (de/en)
 src/storage/         Lokale Persistenz (Tauri FS)
 src-tauri/           Tauri/Rust-Backend

@@ -2,12 +2,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Password } from "primereact/password";
 import { Button } from "primereact/button";
+import { InputSwitch } from "primereact/inputswitch";
 import { LanguageSelector } from "../layout/LanguageSelector";
 import { getAnthropicApiKey, setAnthropicApiKey } from "../../ai/aiSettings";
+import { isAddressSearchEnabled, setAddressSearchEnabled } from "../../recipients/addressSearch";
 
 export function SettingsView() {
   const { t } = useTranslation("settings");
   const [apiKey, setApiKey] = useState(() => getAnthropicApiKey());
+  const [addressSearch, setAddressSearch] = useState(() => isAddressSearchEnabled());
 
   const handleApiKeyChange = (value: string) => {
     setApiKey(value);
@@ -21,6 +24,24 @@ export function SettingsView() {
         <div className="app-settings-field">
           <span className="app-settings-label">{t("languageLabel")}</span>
           <LanguageSelector className="app-language-selector--settings" />
+        </div>
+
+        <div className="app-settings-field mt-5">
+          <div className="flex align-items-center gap-3">
+            <InputSwitch
+              inputId="address-search"
+              checked={addressSearch}
+              onChange={(e) => {
+                const enabled = Boolean(e.value);
+                setAddressSearch(enabled);
+                setAddressSearchEnabled(enabled);
+              }}
+            />
+            <label htmlFor="address-search" className="app-settings-label">
+              {t("addressSearchLabel")}
+            </label>
+          </div>
+          <small className="app-settings-hint">{t("addressSearchHint")}</small>
         </div>
 
         <h2 className="app-settings-section-title">{t("aiSection")}</h2>

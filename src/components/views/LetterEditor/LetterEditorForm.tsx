@@ -8,9 +8,11 @@ import { Calendar } from "primereact/calendar";
 import { Editor } from "primereact/editor";
 import { LetterData } from "../../../models/letterData";
 import { AiAssistantDialog, AssistantApplyPayload } from "./AiAssistantDialog";
+import { RecipientSearch } from "./RecipientSearch";
 
 interface LetterEditorFormProps {
   data: LetterData;
+  draftId?: string;
   onUpdate: (field: keyof LetterData, value: any) => void;
   onFocusField: (field: string | null) => void;
   onApplyAssistant: (payload: AssistantApplyPayload) => void;
@@ -18,6 +20,7 @@ interface LetterEditorFormProps {
 
 export function LetterEditorForm({
   data,
+  draftId,
   onUpdate,
   onFocusField,
   onApplyAssistant,
@@ -47,6 +50,12 @@ export function LetterEditorForm({
       />
       
       <div className="grid formgrid">
+        <div className="col-12 mb-4">
+          <RecipientSearch
+            draftId={draftId}
+            onSelect={(recipient) => onUpdate("recipient", recipient)}
+          />
+        </div>
         <div className="col-12 md:col-6 mb-4">
           <FloatLabel>
             <InputTextarea 

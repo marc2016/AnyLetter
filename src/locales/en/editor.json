@@ -7,5 +7,12 @@
   "date": "Date",
   "subject": "Subject",
   "content": "Content",
-  "footer": "Footer"
+  "footer": "Footer",
+  "recipientSearch": {
+    "label": "Search recipient",
+    "placeholder": "Search recipient (previous letters) …",
+    "placeholderOnline": "Search recipient or address …",
+    "previous": "Previous recipients",
+    "addresses": "Addresses"
+  }
 }
