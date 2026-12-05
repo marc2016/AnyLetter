@@ -21,7 +21,7 @@
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "primeflex": "^4.0.0",
-    "primeicons": "^7.0.0",
+    "primeicons": "^8.1.0",
     "primereact": "^10.9.9",
     "quill": "^2.0.3",
     "react": "^19.3.1",
