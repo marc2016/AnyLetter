@@ -8,7 +8,6 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const pakoZlib = (file: string) =>
   path.resolve(projectRoot, "node_modules/pako/lib/zlib", file);
 
-// @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
