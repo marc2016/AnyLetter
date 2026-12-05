@@ -1,15 +1,55 @@
-# AnyLetter
+<p align="center">
+  <img src="public/logo.svg" width="96" height="96" alt="AnyLetter-Logo">
+</p>
 
-Desktop-App zum Schreiben, Verwalten und Exportieren von Briefen — lokal auf dem Rechner, ohne Cloud-Speicher. Ein optionaler KI-Assistent (Claude) hilft beim Formulieren.
+<h1 align="center">AnyLetter</h1>
 
-AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** mit Live-Vorschau auf DIN-A4, Ordnerstruktur für Entwürfe und PDF-Export.
+<p align="center">
+  Briefe nach DIN 5008 schreiben, ordnen und als PDF exportieren – lokal auf deinem Rechner, mit optionalem KI-Assistenten.
+</p>
+
+<p align="center">
+  <a href="https://github.com/marc2016/AnyLetter/actions/workflows/release.yml"><img src="https://github.com/marc2016/AnyLetter/actions/workflows/release.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/Plattform-macOS%20%7C%20Windows-0e7580" alt="Plattform: macOS und Windows">
+  <img src="https://img.shields.io/badge/Tauri-2-24c8db" alt="Tauri 2">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-blue" alt="Lizenz: MIT"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img src="docs/screenshots/overview.png" alt="Briefübersicht mit Ordnern und Briefkarten">
+</picture>
+
+AnyLetter ist eine Desktop-App für formelle Briefe nach **DIN 5008 (Form B)**. Du füllst Absender, Empfänger und Text aus, die App setzt alles an die richtige Stelle auf dem A4-Blatt und zeigt das Ergebnis live. Briefe liegen als Dateien auf deinem Rechner, ohne Konto und ohne Cloud.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/editor.png" alt="Editor mit DIN-A4-Vorschau"><br><sub><b>Editor:</b> Felder links, Live-Vorschau nach DIN 5008 rechts. Das aktive Feld ist in der Vorschau markiert.</sub></td>
+    <td width="50%"><img src="docs/screenshots/assistant.png" alt="KI-Assistent mit umformuliertem Brieftext"><br><sub><b>KI-Assistent:</b> entwerfen, umformulieren, Korrektur lesen, übersetzen. Übernommen wird erst nach Bestätigung.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/recipient-search.png" alt="Empfängersuche mit Vorschlägen"><br><sub><b>Empfängersuche:</b> Adressen aus früheren Briefen, optional aus OpenStreetMap.</sub></td>
+    <td width="50%"><img src="docs/screenshots/overview-list.png" alt="Listenansicht der Briefe"><br><sub><b>Listenansicht:</b> Betreff, Empfänger und Datum auf einen Blick.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/editor-dark.png" alt="Editor im Dunkelmodus"><br><sub><b>Dunkelmodus:</b> hell, dunkel oder wie das System.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-dark.png" alt="Einstellungen"><br><sub><b>Einstellungen:</b> Sprache, Erscheinungsbild, Adresssuche und API-Schlüssel.</sub></td>
+  </tr>
+</table>
+
+## Download
+
+Installationspakete für **macOS** (Apple Silicon und Intel, `.dmg`) und **Windows** (`.msi`, `.exe`) baut GitHub Actions bei jedem Versions-Tag (`v*`) und legt sie als Release unter [Releases](https://github.com/marc2016/AnyLetter/releases) ab (siehe [Release über GitHub Actions](#release-über-github-actions)). Solange die macOS-Builds nicht signiert sind, erlaubst du den ersten Start unter Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
 
 ## Funktionen
 
 ### Brief-Editor
 
-- Geteilte Ansicht: Formular links, **DIN-A4-Vorschau** rechts (210 × 297 mm, feste Maße mit Scrollen bei kleinem Fenster)
-- Felder: Absender, Empfänger, Notizblock, Infoblock, Datum, Betreff, Inhalt (Rich Text), Fußzeile
+- Geteilte Ansicht: Formular links, **DIN-A4-Vorschau** rechts, eingepasst oder mit Zoom (50–200 %)
+- Felder in drei Abschnitten: **Adressen** (Empfänger, Absender), **Briefkopf** (Datum; Vermerkzone, Infoblock und Fußzeile bei Bedarf), **Inhalt** (Betreff, Rich Text mit Wortzahl)
+- **Speicherstatus** im Kopf: „Wird gespeichert …“, „Gespeichert“ oder „Speichern fehlgeschlagen“
 - **Live-Aktualisierung** der Vorschau beim Tippen
 - Hervorhebung des zugehörigen Vorschau-Bereichs beim Fokus auf ein Feld
 - **Empfänger-Suche:** schlägt Empfänger aus bisherigen Briefen vor (offline); optional zusätzlich Adressen aus OpenStreetMap über den öffentlichen Dienst [Photon](https://photon.komoot.io) (Einstellungen → Online-Adresssuche, standardmäßig aus)
@@ -17,9 +57,9 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 
 ### Datei-Explorer
 
-- **Kachelansicht** mit einheitlicher Kartengröße für Ordner und Briefe
-- Vorschau-Snippet aus dem Brieftext (Plain Text, ca. 100 Zeichen)
-- **Breadcrumb-Navigation** in der Menüleiste
+- **Kachelansicht** mit farbigen Ordnern und Briefkarten mit Mini-Vorschau der Seite, oder **Listenansicht** (wird gemerkt)
+- Empfänger kurz als „Name · Ort“, Datum als „Heute, 14:20“ / „Gestern“ / Datum
+- **Breadcrumb-Navigation** in der Titelleiste
 - Ordner anlegen, umbenennen, verschieben, löschen (mit Bestätigung)
 - Sortierung nach Name oder Änderungsdatum (Ordner immer vor Briefen)
 - Kontextmenü per Rechtsklick
@@ -170,7 +210,7 @@ Pro Upload: Workflow starten (die Build-Nummer muss bei erneutem Upload derselbe
 
 Die Bundle-ID ist `dev.lammers.anyletter` (bis 0.1.0: `com.marclammers.tauri-app`). Beim ersten Start nach der Umstellung kopiert die App vorhandene Entwürfe und Ordner aus dem alten Datenverzeichnis; das alte Verzeichnis bleibt unverändert. In der Sandbox-Version aus dem App Store ist das alte Verzeichnis nicht erreichbar.
 
-Der Anthropic-API-Schlüssel, die Sprachwahl und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
+Der Anthropic-API-Schlüssel, die Sprachwahl, das Erscheinungsbild, die Ansicht der Übersicht und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
 
 Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abgelegt (Tauri `AppData`, Unterordner `drafts`). Jede Entwurfs- oder Ordner-Datei ist ein JSON-Dokument mit Metadaten (`id`, `parentId`, `createdAt`, `updatedAt`) und den Brief-Feldern.
 
@@ -178,6 +218,7 @@ Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abge
 
 ```
 src/                 React-App (Views, Komponenten, Hooks)
+src/theme/           Hell/Dunkel, Farbanpassung der PrimeReact-Themes
 src/pdf/             DIN-Layout und PDF-Generierung
 src/ai/              KI-Assistent (Prompts, Claude-Anbindung, API-Schlüssel)
 src/recipients/      Empfänger-Vorschläge (bisherige Briefe, Photon-Adresssuche)
@@ -185,6 +226,7 @@ src/locales/         Übersetzungen (de/en)
 src/storage/         Lokale Persistenz (Tauri FS)
 src-tauri/           Tauri/Rust-Backend
 openspec/            Spezifikationen und Change-Historie (OpenSpec)
+docs/screenshots/    Screenshots für dieses README
 ```
 
 Ausführliche Anforderungen und Szenarien stehen in `openspec/specs/` (z. B. `letter-editor-view`, `file-explorer-view`, `local-letter-storage`, `app-localization`, `desktop-shell`).
