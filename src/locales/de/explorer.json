@@ -1,7 +1,7 @@
 {
-  "searchPlaceholder": "Suchen…",
+  "searchPlaceholder": "Briefe durchsuchen",
   "sortBy": "Sortieren",
-  "sortDate": "Datum",
+  "sortDate": "Zuletzt geändert",
   "sortName": "Name",
   "newFolder": "Neuer Ordner",
   "newLetter": "Neuer Brief",
@@ -36,5 +36,26 @@
     "folder": "Ordner",
     "itemCount_one": "{{count}} Element",
     "itemCount_other": "{{count}} Elemente"
+  },
+  "allLetters": "Alle Briefe",
+  "searchResultsFor": "Suche: „{{query}}“",
+  "letterCount_one": "{{count}} Brief",
+  "letterCount_other": "{{count}} Briefe",
+  "folderCount_one": "{{count}} Ordner",
+  "folderCount_other": "{{count}} Ordner",
+  "sectionFolders": "Ordner",
+  "sectionLetters": "Briefe",
+  "noResults": "Keine Treffer",
+  "emptyFolderHint": "Lege einen neuen Brief an. Absender, Empfänger und Betreff landen automatisch an der richtigen Stelle nach DIN 5008.",
+  "writeFirstLetter": "Brief schreiben",
+  "columnSubject": "Betreff",
+  "columnRecipient": "Empfänger",
+  "columnChanged": "Geändert",
+  "viewLabel": "Ansicht",
+  "viewGrid": "Kachelansicht",
+  "viewList": "Listenansicht",
+  "dates": {
+    "today": "Heute, {{time}}",
+    "yesterday": "Gestern"
   }
 }

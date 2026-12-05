@@ -14,7 +14,12 @@
   "sampleSignature": "Your name",
   "dateLabel": "Date: ",
   "pageOf": "Page {{page}} of {{total}}",
-  "exportPdf": "Save as PDF",
+  "exportPdf": "Export PDF",
   "exportPdfErrorSummary": "Export failed",
-  "exportPdfErrorDetail": "The PDF could not be created or saved."
+  "exportPdfErrorDetail": "The PDF could not be created or saved.",
+  "pageInfo": "A4 · DIN 5008",
+  "zoom": "Zoom",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomFit": "Fit to window"
 }

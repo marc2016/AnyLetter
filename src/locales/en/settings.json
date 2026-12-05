@@ -9,5 +9,15 @@
   "apiKeySaved": "Saved",
   "apiKeyRemove": "Remove",
   "addressSearchLabel": "Online address search for recipients",
-  "addressSearchHint": "Suggests addresses from OpenStreetMap while you type (via Komoot's public Photon service). Your search text is sent to photon.komoot.io. Previous recipients are always suggested offline."
+  "addressSearchHint": "Suggests addresses from OpenStreetMap while you type (via Komoot's public Photon service). Your search text is sent to photon.komoot.io. Previous recipients are always suggested offline.",
+  "generalSection": "General",
+  "languageHint": "Language of the interface and default for new letters",
+  "themeLabel": "Appearance",
+  "themeHint": "“System” follows your computer's setting.",
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "addressSection": "Address search"
 }

@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "primereact/button";
-import { FloatLabel } from "primereact/floatlabel";
 import { InputTextarea } from "primereact/inputtextarea";
 import { InputText } from "primereact/inputtext";
 import { Calendar } from "primereact/calendar";
 import { Editor } from "primereact/editor";
 import { LetterData } from "../../../models/letterData";
+import { useDrafts } from "../../../context/DraftContext";
+import { htmlToPlainText } from "../../../utils/htmlToPlainText";
 import { AiAssistantDialog, AssistantApplyPayload } from "./AiAssistantDialog";
 import { RecipientSearch } from "./RecipientSearch";
 
@@ -18,6 +19,32 @@ interface LetterEditorFormProps {
   onApplyAssistant: (payload: AssistantApplyPayload) => void;
 }
 
+function Field({
+  id,
+  label,
+  className = "",
+  children,
+}: {
+  id: string;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`letter-field ${className}`}>
+      <label htmlFor={id} className="letter-field-label">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function countWords(html: string): number {
+  const text = htmlToPlainText(html);
+  return text ? text.split(" ").length : 0;
+}
+
 export function LetterEditorForm({
   data,
   draftId,
@@ -27,18 +54,71 @@ export function LetterEditorForm({
 }: LetterEditorFormProps) {
   const { t, i18n } = useTranslation("editor");
   const { t: tAssistant } = useTranslation("assistant");
+  const { saveStates } = useDrafts();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const hasExtras = Boolean(data.notes.trim() || data.info.trim() || data.footer.trim());
+  const [extrasOpen, setExtrasOpen] = useState(hasExtras);
+  const showExtras = extrasOpen || hasExtras;
+  const saveState = (draftId && saveStates[draftId]) || "saved";
+
+  const focusProps = (field: keyof LetterData) => ({
+    onFocus: () => onFocusField(field),
+    onBlur: () => onFocusField(null),
+  });
+
+  const textarea = (field: "recipient" | "sender" | "notes" | "info" | "footer", rows: number) => (
+    <InputTextarea
+      id={field}
+      rows={rows}
+      autoResize={false}
+      className="w-full letter-textarea"
+      value={data[field]}
+      onChange={(e) => onUpdate(field, e.target.value)}
+      {...focusProps(field)}
+    />
+  );
+
+  const toolbar = (
+    <>
+      <span className="ql-formats">
+        <button type="button" className="ql-bold" aria-label={t("format.bold")} />
+        <button type="button" className="ql-italic" aria-label={t("format.italic")} />
+        <button type="button" className="ql-underline" aria-label={t("format.underline")} />
+      </span>
+      <span className="ql-formats">
+        <button type="button" className="ql-list" value="bullet" aria-label={t("format.bulletList")} />
+        <button type="button" className="ql-list" value="ordered" aria-label={t("format.orderedList")} />
+      </span>
+      <span className="ql-formats">
+        <button type="button" className="ql-clean" aria-label={t("format.clear")} />
+      </span>
+    </>
+  );
 
   return (
-    <div className="flex flex-column h-full w-full overflow-y-auto pr-3">
-      <div className="flex align-items-center justify-content-between gap-3 mb-5">
-        <h2 className="m-0 text-900">{t("title")}</h2>
+    <div className="letter-form">
+      <div className="letter-form-header">
+        <div className="flex align-items-center gap-3 min-w-0">
+          <h1 className="letter-form-title">{t("title")}</h1>
+          <span className={`letter-save-state is-${saveState}`} role="status">
+            <i
+              className={`pi ${
+                saveState === "pending"
+                  ? "pi-circle-fill"
+                  : saveState === "error"
+                    ? "pi-exclamation-triangle"
+                    : "pi-check"
+              }`}
+              aria-hidden
+            />
+            {t(`saveState.${saveState}`)}
+          </span>
+        </div>
         <Button
           type="button"
           label={tAssistant("open")}
           icon="pi pi-sparkles"
-          outlined
-          size="small"
+          className="ai-assistant-button"
           onClick={() => setAssistantOpen(true)}
         />
       </div>
@@ -48,127 +128,93 @@ export function LetterEditorForm({
         onHide={() => setAssistantOpen(false)}
         onApply={onApplyAssistant}
       />
-      
-      <div className="grid formgrid">
-        <div className="col-12 mb-4">
-          <RecipientSearch
-            draftId={draftId}
-            onSelect={(recipient) => onUpdate("recipient", recipient)}
-          />
-        </div>
-        <div className="col-12 md:col-6 mb-4">
-          <FloatLabel>
-            <InputTextarea 
-              id="recipient" 
-              rows={5} 
-              className="w-full" 
-              value={data.recipient}
-              onChange={(e) => onUpdate("recipient", e.target.value)}
-              onFocus={() => onFocusField("recipient")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="recipient">{t("recipient")}</label>
-          </FloatLabel>
-        </div>
-        <div className="col-12 md:col-6 mb-4">
-          <FloatLabel>
-            <InputTextarea 
-              id="sender" 
-              rows={5} 
-              className="w-full" 
-              value={data.sender}
-              onChange={(e) => onUpdate("sender", e.target.value)}
-              onFocus={() => onFocusField("sender")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="sender">{t("sender")}</label>
-          </FloatLabel>
-        </div>
 
-        <div className="col-12 md:col-6 mb-4">
-          <FloatLabel>
-            <InputTextarea 
-              id="notes" 
-              rows={4} 
-              className="w-full" 
-              value={data.notes}
-              onChange={(e) => onUpdate("notes", e.target.value)}
-              onFocus={() => onFocusField("notes")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="notes">{t("notes")}</label>
-          </FloatLabel>
-        </div>
-        <div className="col-12 md:col-6 mb-4">
-          <FloatLabel>
-            <InputTextarea 
-              id="info" 
-              rows={4} 
-              className="w-full" 
-              value={data.info}
-              onChange={(e) => onUpdate("info", e.target.value)}
-              onFocus={() => onFocusField("info")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="info">{t("info")}</label>
-          </FloatLabel>
-        </div>
+      <div className="letter-form-body">
+        <section className="letter-section" aria-labelledby="section-addresses">
+          <h2 id="section-addresses" className="letter-section-title">
+            {t("sections.addresses")}
+          </h2>
+          <RecipientSearch draftId={draftId} onSelect={(recipient) => onUpdate("recipient", recipient)} />
+          <div className="letter-field-grid">
+            <Field id="recipient" label={t("recipient")}>
+              {textarea("recipient", 4)}
+            </Field>
+            <Field id="sender" label={t("sender")}>
+              {textarea("sender", 4)}
+            </Field>
+          </div>
+        </section>
 
-        <div className="col-12 md:col-6 mb-4">
-          <FloatLabel>
-            <Calendar 
-              id="date" 
-              className="w-full" 
-              dateFormat={i18n.language.startsWith("de") ? "dd.mm.yy" : "mm/dd/yy"}
-              showIcon 
-              value={data.date}
-              onChange={(e) => onUpdate("date", e.value)}
-              onFocus={() => onFocusField("date")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="date">{t("date")}</label>
-          </FloatLabel>
-        </div>
-        
-        <div className="col-12 mb-4">
-          <FloatLabel>
-            <InputText 
-              id="subject" 
-              className="w-full" 
+        <section className="letter-section" aria-labelledby="section-header">
+          <h2 id="section-header" className="letter-section-title">
+            {t("sections.header")}
+          </h2>
+          <div className="letter-header-row">
+            <Field id="date" label={t("date")} className="letter-date-field">
+              <Calendar
+                inputId="date"
+                className="w-full"
+                dateFormat={i18n.language.startsWith("de") ? "dd.mm.yy" : "mm/dd/yy"}
+                showIcon
+                iconPos="right"
+                icon="pi pi-calendar"
+                value={data.date}
+                onChange={(e) => onUpdate("date", e.value)}
+                {...focusProps("date")}
+              />
+            </Field>
+            {!showExtras && (
+              <button type="button" className="letter-add-extras" onClick={() => setExtrasOpen(true)}>
+                <i className="pi pi-plus" aria-hidden />
+                {t("addExtras")}
+              </button>
+            )}
+          </div>
+          {showExtras && (
+            <div className="letter-field-grid">
+              <Field id="notes" label={t("notes")}>
+                {textarea("notes", 3)}
+              </Field>
+              <Field id="info" label={t("info")}>
+                {textarea("info", 3)}
+              </Field>
+              <Field id="footer" label={t("footer")} className="letter-field-wide">
+                {textarea("footer", 2)}
+              </Field>
+            </div>
+          )}
+        </section>
+
+        <section className="letter-section" aria-labelledby="section-content">
+          <h2 id="section-content" className="letter-section-title">
+            {t("sections.content")}
+          </h2>
+          <Field id="subject" label={t("subject")}>
+            <InputText
+              id="subject"
+              className="w-full letter-subject"
               value={data.subject}
               onChange={(e) => onUpdate("subject", e.target.value)}
-              onFocus={() => onFocusField("subject")}
-              onBlur={() => onFocusField(null)}
+              {...focusProps("subject")}
             />
-            <label htmlFor="subject">{t("subject")}</label>
-          </FloatLabel>
-        </div>
-
-        <div className="col-12 mb-4">
-            <label className="text-sm text-600 block mb-2 font-medium">{t("content")}</label>
-            <Editor 
-              style={{ height: '320px' }} 
+          </Field>
+          <div className="letter-field">
+            <span className="letter-field-label" id="content-label">
+              {t("content")}
+            </span>
+            <Editor
+              className="letter-body-editor"
+              headerTemplate={toolbar}
+              style={{ minHeight: "280px" }}
               value={data.content}
               onTextChange={(e) => onUpdate("content", e.htmlValue || "")}
               onFocus={() => onFocusField("content")}
               onBlur={() => onFocusField(null)}
+              aria-labelledby="content-label"
             />
-        </div>
-
-        <div className="col-12 mb-4">
-          <FloatLabel>
-            <InputTextarea 
-              id="footer" 
-              rows={3} 
-              className="w-full" 
-              value={data.footer}
-              onChange={(e) => onUpdate("footer", e.target.value)}
-              onFocus={() => onFocusField("footer")}
-              onBlur={() => onFocusField(null)}
-            />
-            <label htmlFor="footer">{t("footer")}</label>
-          </FloatLabel>
-        </div>
+            <span className="letter-word-count">{t("wordCount", { count: countWords(data.content) })}</span>
+          </div>
+        </section>
       </div>
     </div>
   );

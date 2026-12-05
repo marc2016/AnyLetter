@@ -55,7 +55,10 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 
 ### Oberfläche & Sprache
 
-- Desktop-Shell mit PrimeReact-Menüleiste (Marke, Breadcrumb, Sprachwahl)
+- Desktop-Shell mit Titelleiste (Marke, Breadcrumb, Einstellungen)
+- **Hell, Dunkel oder System** (folgt der Einstellung des Betriebssystems)
+- Übersicht als **Kacheln mit Mini-Vorschau** oder als **Liste**
+- Editor mit gruppierten Feldern, Speicherstatus und Vorschau mit Zoom
 - **Deutsch** und **Englisch** (UI, Kalender, Datumsformat, PDF-Texte)
 - Sprache beim ersten Start aus der System-Locale, danach gespeicherte Präferenz
 

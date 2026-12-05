@@ -76,9 +76,9 @@ export function LetterEditor() {
   }
 
   return (
-    <div className="h-full w-full surface-ground p-3">
-      <Splitter className="h-full w-full shadow-2 border-round">
-        <SplitterPanel size={50} minSize={30} className="p-4 bg-white">
+    <div className="h-full w-full">
+      <Splitter className="letter-editor-splitter h-full w-full" gutterSize={6}>
+        <SplitterPanel size={46} minSize={30} className="letter-editor-form-panel">
           <LetterEditorForm
             data={letterData}
             draftId={id}
@@ -87,11 +87,7 @@ export function LetterEditor() {
             onApplyAssistant={handleApplyAssistant}
           />
         </SplitterPanel>
-        <SplitterPanel
-          size={50}
-          minSize={30}
-          className="p-0 overflow-hidden"
-        >
+        <SplitterPanel size={54} minSize={30} className="letter-editor-preview-panel">
           <LetterPreview data={letterData} focusedField={focusedField} />
         </SplitterPanel>
       </Splitter>

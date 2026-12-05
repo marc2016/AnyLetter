@@ -27,7 +27,7 @@ export function AppLayout() {
   const start = (
     <div className="flex align-items-center gap-2 flex-1 min-w-0">
       <div
-        className="flex align-items-center gap-1 cursor-pointer shrink-0 app-shell-brand"
+        className="flex align-items-center gap-2 cursor-pointer shrink-0 app-shell-brand"
         onClick={goToExplorerRoot}
         role="button"
         tabIndex={0}
@@ -37,8 +37,10 @@ export function AppLayout() {
           }
         }}
       >
-        <i className="pi pi-envelope text-lg" aria-hidden />
-        <span className="text-base font-semibold text-color transition-colors">
+        <span className="app-shell-logo" aria-hidden>
+          <i className="pi pi-envelope" />
+        </span>
+        <span className="text-base font-semibold transition-colors">
           {t("appName")}
         </span>
       </div>

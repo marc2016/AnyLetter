@@ -1,7 +1,7 @@
 {
-  "searchPlaceholder": "Search…",
+  "searchPlaceholder": "Search letters",
   "sortBy": "Sort by",
-  "sortDate": "Date",
+  "sortDate": "Last modified",
   "sortName": "Name",
   "newFolder": "New folder",
   "newLetter": "New letter",
@@ -36,5 +36,26 @@
     "folder": "Folder",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items"
+  },
+  "allLetters": "All letters",
+  "searchResultsFor": "Search: “{{query}}”",
+  "letterCount_one": "{{count}} letter",
+  "letterCount_other": "{{count}} letters",
+  "folderCount_one": "{{count}} folder",
+  "folderCount_other": "{{count}} folders",
+  "sectionFolders": "Folders",
+  "sectionLetters": "Letters",
+  "noResults": "No results",
+  "emptyFolderHint": "Create a new letter. Sender, recipient and subject are placed automatically according to DIN 5008.",
+  "writeFirstLetter": "Write a letter",
+  "columnSubject": "Subject",
+  "columnRecipient": "Recipient",
+  "columnChanged": "Modified",
+  "viewLabel": "View",
+  "viewGrid": "Grid view",
+  "viewList": "List view",
+  "dates": {
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday"
   }
 }

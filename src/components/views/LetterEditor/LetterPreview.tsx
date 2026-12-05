@@ -11,7 +11,6 @@ import { Toast } from "primereact/toast";
 import { LetterData } from "../../../models/letterData";
 import { formatAppDate } from "../../../utils/formatAppDate";
 import { exportLetterPdf } from "../../../utils/exportLetterPdf";
-import woodBackground from "../../../assets/background_letter_wood.png";
 import {
   DIN_LAYOUT,
   FOLD_MARKS_MM,
@@ -21,7 +20,8 @@ import {
   PAGE_MM,
 } from "../../../pdf/dinLayout";
 
-const PREVIEW_PADDING_PX = 16;
+const PREVIEW_PADDING_PX = 24;
+const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 function useFitToContainerScale(
   containerRef: RefObject<HTMLDivElement | null>,
@@ -77,7 +77,18 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
   const toastRef = useRef<Toast>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pageMeasureRef = useRef<HTMLDivElement>(null);
-  const pageScale = useFitToContainerScale(containerRef, pageMeasureRef);
+  const fitScale = useFitToContainerScale(containerRef, pageMeasureRef);
+  // null = fit the page into the panel; otherwise a fixed zoom (1 = real size).
+  const [zoom, setZoom] = useState<number | null>(null);
+  const pageScale = zoom ?? fitScale;
+  const zoomPercent = Math.round(pageScale * 100);
+  const zoomBy = (direction: 1 | -1) => {
+    const next =
+      direction > 0
+        ? ZOOM_STEPS.find((step) => step > pageScale + 0.01)
+        : [...ZOOM_STEPS].reverse().find((step) => step < pageScale - 0.01);
+    if (next !== undefined) setZoom(next);
+  };
   const displayDate = data.date ? formatAppDate(data.date) : formatAppDate(new Date());
 
   const handleExport = useCallback(async () => {
@@ -106,18 +117,53 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
     : t("senderPlaceholder");
 
   return (
-    <div className="relative w-full h-full">
+    <div className="letter-preview">
       <Toast ref={toastRef} />
-      <div
-        ref={containerRef}
-        className="w-full h-full overflow-hidden flex align-items-center justify-content-center p-4"
-        style={{
-          backgroundImage: `url(${woodBackground})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
+      <div className="letter-preview-toolbar">
+        <span className="letter-preview-info">{t("pageInfo")}</span>
+        <div className="flex align-items-center gap-2">
+          <div className="letter-zoom" role="group" aria-label={t("zoom")}>
+            <button
+              type="button"
+              aria-label={t("zoomOut")}
+              title={t("zoomOut")}
+              disabled={pageScale <= ZOOM_STEPS[0] + 0.01}
+              onClick={() => zoomBy(-1)}
+            >
+              <i className="pi pi-minus" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="letter-zoom-value"
+              title={t("zoomFit")}
+              aria-label={`${t("zoomFit")} (${zoomPercent} %)`}
+              aria-pressed={zoom === null}
+              onClick={() => setZoom(null)}
+            >
+              {zoomPercent} %
+            </button>
+            <button
+              type="button"
+              aria-label={t("zoomIn")}
+              title={t("zoomIn")}
+              disabled={pageScale >= ZOOM_STEPS[ZOOM_STEPS.length - 1] - 0.01}
+              onClick={() => zoomBy(1)}
+            >
+              <i className="pi pi-plus" aria-hidden />
+            </button>
+          </div>
+          <Button
+            type="button"
+            icon="pi pi-download"
+            label={t("exportPdf")}
+            size="small"
+            loading={isExporting}
+            disabled={isExporting}
+            onClick={() => void handleExport()}
+          />
+        </div>
+      </div>
+      <div ref={containerRef} className="letter-preview-canvas">
         <div
           ref={pageMeasureRef}
           aria-hidden
@@ -136,10 +182,9 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
           border-radius: 3px;
         }
         .preview-field.active-highlight {
-          outline: 2px dashed var(--primary-color, #3b82f6);
-          outline-offset: 6px;
-          background-color: rgba(59, 130, 246, 0.04);
-          box-shadow: 0 0 12px rgba(59, 130, 246, 0.15);
+          outline: 1.5px solid rgba(14, 117, 128, 0.45);
+          outline-offset: 4px;
+          background-color: rgba(14, 117, 128, 0.08);
         }
         .preview-rich-content ul, .preview-rich-content ol {
           padding-left: 1.5rem;
@@ -159,10 +204,11 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
             width: `calc(${PAGE_MM.width}mm * ${pageScale})`,
             height: `calc(${PAGE_MM.height}mm * ${pageScale})`,
             flexShrink: 0,
+            margin: "auto",
           }}
         >
           <div
-            className="bg-white shadow-4 relative overflow-hidden select-none"
+            className="letter-preview-page relative overflow-hidden select-none"
             style={{
               width: `${PAGE_MM.width}mm`,
               height: `${PAGE_MM.height}mm`,
@@ -333,18 +379,6 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
         </div>
       </div>
 
-      <Button
-        type="button"
-        icon="pi pi-file-pdf"
-        rounded
-        severity="secondary"
-        aria-label={t("exportPdf")}
-        className="absolute shadow-4"
-        style={{ bottom: "1rem", right: "1rem", zIndex: 10 }}
-        loading={isExporting}
-        disabled={isExporting}
-        onClick={() => void handleExport()}
-      />
     </div>
   );
 }

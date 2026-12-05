@@ -13,8 +13,8 @@ describe("htmlToPlainText", () => {
     );
   });
 
-  it("joins text from multiple paragraphs", () => {
-    expect(htmlToPlainText("<p>Hello</p><p>World</p>")).toBe("HelloWorld");
+  it("keeps a space between paragraphs", () => {
+    expect(htmlToPlainText("<p>Hello</p><p>World</p>")).toBe("Hello World");
   });
 
   it("collapses whitespace and line breaks", () => {

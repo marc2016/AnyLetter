@@ -2,17 +2,38 @@
   "title": "Brief bearbeiten",
   "recipient": "Empfänger",
   "sender": "Absender",
-  "notes": "Notizen",
-  "info": "Infobereich",
+  "notes": "Zusatz- und Vermerkzone",
+  "info": "Infoblock",
   "date": "Datum",
   "subject": "Betreff",
   "content": "Inhalt",
   "footer": "Fußzeile",
   "recipientSearch": {
     "label": "Empfänger suchen",
-    "placeholder": "Empfänger suchen (bisherige Briefe) …",
-    "placeholderOnline": "Empfänger oder Adresse suchen …",
+    "placeholder": "Empfänger suchen – frühere Briefe",
+    "placeholderOnline": "Empfänger suchen – frühere Briefe oder Adresse",
     "previous": "Bisherige Empfänger",
     "addresses": "Adressen"
+  },
+  "sections": {
+    "addresses": "Adressen",
+    "header": "Briefkopf",
+    "content": "Inhalt"
+  },
+  "addExtras": "Vermerk, Infoblock oder Fußzeile hinzufügen",
+  "saveState": {
+    "saved": "Gespeichert",
+    "pending": "Wird gespeichert …",
+    "error": "Speichern fehlgeschlagen"
+  },
+  "wordCount_one": "{{count}} Wort",
+  "wordCount_other": "{{count}} Wörter",
+  "format": {
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "bulletList": "Aufzählung",
+    "orderedList": "Nummerierte Liste",
+    "clear": "Formatierung entfernen"
   }
 }

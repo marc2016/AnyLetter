@@ -6,6 +6,9 @@ import { Folder } from "../models/Folder";
 import { loadAllDrafts, saveDraftFile, deleteDraftFile, loadAllFolders, saveFolderFile, deleteFolderFile } from "../storage/adapter";
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
+/** Autosave state of a draft: waiting for the debounce, written, or failed. */
+export type DraftSaveState = "pending" | "saved" | "error";
+
 interface DraftContextType {
   drafts: Draft[];
   folders: Folder[];
@@ -16,6 +19,7 @@ interface DraftContextType {
   updateFolder: (id: string, updates: Partial<Folder>) => void;
   deleteFolder: (id: string) => void;
   isLoading: boolean;
+  saveStates: Record<string, DraftSaveState>;
 }
 
 const DraftContext = createContext<DraftContextType | undefined>(undefined);
@@ -24,6 +28,9 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [saveStates, setSaveStates] = useState<Record<string, DraftSaveState>>({});
+  const setSaveState = (id: string, state: DraftSaveState) =>
+    setSaveStates((prev) => (prev[id] === state ? prev : { ...prev, [id]: state }));
   
   const pendingSaves = useRef<{ [id: string]: { timer: ReturnType<typeof setTimeout>, draft: Draft } }>({});
 
@@ -94,14 +101,22 @@ export function DraftProvider({ children }: { children: ReactNode }) {
         }
         const draftToSave = updatedDraft;
         const timer = setTimeout(() => {
-          saveDraftFile(draftToSave).catch((err) => console.warn("Autosave failed", err));
           delete pendingSaves.current[id];
+          saveDraftFile(draftToSave)
+            .then(() => {
+              if (!pendingSaves.current[id]) setSaveState(id, "saved");
+            })
+            .catch((err) => {
+              console.warn("Autosave failed", err);
+              setSaveState(id, "error");
+            });
         }, AUTOSAVE_DEBOUNCE_MS);
         
         pendingSaves.current[id] = { timer, draft: draftToSave };
       }
       return next;
     });
+    setSaveState(id, "pending");
   };
 
   const deleteDraft = (id: string) => {
@@ -144,7 +159,8 @@ export function DraftProvider({ children }: { children: ReactNode }) {
       addFolder, 
       updateFolder, 
       deleteFolder, 
-      isLoading 
+      isLoading,
+      saveStates,
     }}>
       {children}
     </DraftContext.Provider>

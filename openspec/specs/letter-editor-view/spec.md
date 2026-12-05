@@ -10,25 +10,16 @@ The system SHALL display the letter editor as a split view, with a data entry fo
 - **WHEN** the user navigates to the letter editor
 - **THEN** the screen is divided into two distinct panes separated by a resizable splitter.
 
-### Requirement: Form Fields with Float Labels
-The system SHALL provide specific data entry fields on the left pane, arranged in a grid, and utilizing floating labels for a modern aesthetic.
-
-#### Scenario: Displaying the form
-- **WHEN** the form is rendered
-- **THEN** it displays the following fields wrapped in Float Labels:
-  - Row 1: Recipient (multiline), Sender (multiline)
-  - Row 2: Notes (multiline), Info Block (multiline)
-  - Row 3: Date (calendar picker)
-  - Row 4: Subject (single line text)
-  - Row 5: Content (rich text editor)
-  - Row 6: Footer (multiline)
-
 ### Requirement: DIN A4 Preview Pane
-The system SHALL display a preview pane on the right side that maintains the aspect ratio of a standard DIN A4 paper (1:1.414) and arranges elements according to the DIN 5008 (Form B) standard. The preview pane area behind the page SHALL use the asset `background_letter_wood.png` as a full-bleed background (`background-size: cover`, centered, no repeat). The white A4 page SHALL be rendered visually smaller than full size (zoomed out) so the wooden background is visible as a border around the sheet. The page SHALL retain fixed internal layout dimensions of 210mm × 297mm for DIN positioning. PDF export SHALL NOT include the wooden background or zoom scaling.
+The system SHALL display a preview pane on the right side that maintains the aspect ratio of a standard DIN A4 paper (1:1.414) and arranges elements according to the DIN 5008 (Form B) standard. The page SHALL be shown with a soft shadow on a neutral background (light grey, or dark grey in dark mode). By default the page SHALL be scaled to fit the pane; a zoom control SHALL allow fixed steps from 50 % to 200 %, and activating the percentage SHALL return to fit. When zoomed in, the pane SHALL scroll. The page SHALL retain fixed internal layout dimensions of 210mm × 297mm for DIN positioning. PDF export SHALL NOT include the background or zoom scaling.
 
 #### Scenario: Resizing the window
-- **WHEN** the application window is resized
-- **THEN** the DIN A4 preview page maintains its internal fixed physical dimensions (210mm x 297mm) for layout, appears scaled down within the preview pane, the wooden background fills the preview scroll area, and the container becomes scrollable if it is smaller than the scaled preview presentation
+- **WHEN** the application window is resized while the zoom is set to fit
+- **THEN** the DIN A4 preview page keeps its internal dimensions (210mm x 297mm) and is scaled to fit the pane
+
+#### Scenario: User zooms in
+- **WHEN** the user activates zoom in
+- **THEN** the page is shown at the next larger zoom step and the pane becomes scrollable if the page no longer fits
 
 #### Scenario: DIN 5008 Layout Elements
 - **WHEN** the preview is rendered
@@ -43,14 +34,9 @@ The system SHALL display a preview pane on the right side that maintains the asp
   - Fold Marks for small letterhead (kleiner Briefkopf) at 87mm and 192mm from the top edge.
   - Punch Hole Mark at 148.5mm from the top edge.
 
-#### Scenario: Wooden desk background visible
-- **WHEN** the user views the letter editor preview pane
-- **THEN** the area around the white A4 page shows the wooden background texture and the page is not flush against the pane edges at default zoom
-
 #### Scenario: PDF export excludes preview chrome
 - **WHEN** the user exports a letter to PDF
-- **THEN** the PDF contains only the white A4 letter content without the wooden background or preview zoom scaling
-
+- **THEN** the PDF contains only the white A4 letter content without the preview background or zoom scaling
 ### Requirement: Live Data Binding
 The system SHALL ensure that all input from the letter editor form is immediately reflected in the DIN A4 preview pane without manual refresh.
 
@@ -96,16 +82,15 @@ The letter editor SHALL load and persist letter data through the application's d
 - **THEN** all previously saved letter fields are restored in the editor
 
 ### Requirement: PDF export control in preview pane
-The system SHALL display a floating export control fixed to the bottom-right corner of the letter preview pane. The control SHALL remain visible when the preview content scrolls.
+The system SHALL display a labelled "Export PDF" button in a toolbar above the preview, next to the zoom control and a short page description ("A4 · DIN 5008"). The toolbar SHALL stay visible when the preview scrolls.
 
 #### Scenario: Export control visible in editor
-- **WHEN** the user views the letter editor with the DIN A4 preview pane
-- **THEN** an export control is shown at the bottom-right of the preview pane area
+- **WHEN** the user views the letter editor
+- **THEN** the "Export PDF" button is shown in the preview toolbar
 
 #### Scenario: Export control localized
 - **WHEN** the application UI language is German or English
-- **THEN** the export control accessible name/label is shown in the active language
-
+- **THEN** the export button label is shown in the active language
 ### Requirement: PDF export from letter data
 The system SHALL generate a PDF using `@react-pdf/renderer` from the current letter field data and DIN layout coordinates shared with the preview (including fold and punch marks at 87mm, 148.5mm, and 192mm from the top edge). The PDF layout SHALL use A4 page size with millimeter-based positioning. The PDF SHALL include a localized date label prefix, page numbering in the form "Seite x von y" or "Page x of y", and black text for all rendered letter fields.
 
@@ -201,3 +186,21 @@ The letter editor SHALL provide a recipient search field above the recipient and
 #### Scenario: Online address search disabled
 - **WHEN** online address search is disabled
 - **THEN** the system shows only previous recipients and sends no network request
+
+### Requirement: Grouped form sections
+The form SHALL group its fields into three sections with headings: "Addresses" (recipient search, recipient, sender), "Letterhead" (date; remarks zone, info block and footer) and "Content" (subject, rich text body). Each field SHALL have a fixed label above it. Remarks zone, info block and footer SHALL be hidden behind an "Add remarks, info block or footer" control until the user opens it or one of them has content. The body editor SHALL offer bold, italic, underline, bulleted and numbered lists and clear formatting, and SHALL show the word count.
+
+#### Scenario: New letter
+- **WHEN** the user opens a new letter
+- **THEN** remarks zone, info block and footer are collapsed and the add control is shown
+
+#### Scenario: Letter with a footer
+- **WHEN** the user opens a letter whose footer has text
+- **THEN** remarks zone, info block and footer are shown expanded
+
+### Requirement: Autosave status
+The editor header SHALL show the autosave state of the letter: "Saving …" while a change waits to be written, "Saved" once it is written, and "Saving failed" if writing failed.
+
+#### Scenario: User edits a field
+- **WHEN** the user types in a field
+- **THEN** the status shows "Saving …" and changes to "Saved" after the autosave has written the file

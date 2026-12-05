@@ -8,15 +8,25 @@ import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useDrafts } from '../../context/DraftContext';
-import { FileGrid } from '../explorer/FileGrid';
-import { FileGridItem } from '../explorer/FileGridItem';
-import { ExplorerActionBar } from '../explorer/ExplorerActionBar';
+import { ExplorerActionBar, ExplorerViewMode } from '../explorer/ExplorerActionBar';
+import { FolderRow, FolderTile, LetterCard, LetterRow } from '../explorer/ExplorerItems';
 import { useShellNavigation } from '../../context/ShellNavigationContext';
 import { Folder } from '../../models/Folder';
 import { htmlToPlainText } from '../../utils/htmlToPlainText';
+import { formatRelativeDate, summarizeRecipient, truncateText } from '../../utils/letterSummary';
+
+const VIEW_MODE_STORAGE_KEY = 'app.explorerView';
+
+function readViewMode(): ExplorerViewMode {
+  try {
+    return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+}
 
 export function FileExplorerView() {
-  const { t } = useTranslation(['explorer', 'common']);
+  const { t, i18n } = useTranslation(['explorer', 'common']);
   const { drafts, folders, deleteDraft, addFolder, deleteFolder, updateFolder, updateDraft } = useDrafts();
   const navigate = useNavigate();
   const { explorerFolderId: currentFolderId, setExplorerFolderId: setCurrentFolderId } =
@@ -25,6 +35,16 @@ export function FileExplorerView() {
   const cm = useRef<ContextMenu>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState('updatedAt');
+  const [viewMode, setViewModeState] = useState<ExplorerViewMode>(readViewMode);
+
+  const setViewMode = (mode: ExplorerViewMode) => {
+    setViewModeState(mode);
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore: the choice then only lasts for this session.
+    }
+  };
   
   const [selectedItem, setSelectedItem] = useState<{ id: string, type: 'file' | 'folder' } | null>(null);
   const [isRenameDialogVisible, setIsRenameDialogVisible] = useState(false);
@@ -162,65 +182,121 @@ export function FileExplorerView() {
     navigate('/new', { state: { parentId: currentFolderId } });
   };
 
+  const currentFolder = folders.find(f => f.id === currentFolderId);
+  const heading = searchQuery
+    ? t('searchResultsFor', { query: searchQuery })
+    : currentFolder?.name ?? t('allLetters');
+  const summaryLine = [
+    t('letterCount', { count: currentContent.drafts.length }),
+    ...(currentContent.folders.length ? [t('folderCount', { count: currentContent.folders.length })] : []),
+  ].join(' · ');
+  const isEmpty = currentContent.folders.length === 0 && currentContent.drafts.length === 0;
+
+  const folderItems = currentContent.folders.map(folder => ({
+    id: folder.id,
+    name: folder.name,
+    itemCount:
+      drafts.filter(d => d.parentId === folder.id).length +
+      folders.filter(f => f.parentId === folder.id).length,
+    onOpen: () => handleItemClick(folder.id, 'folder'),
+    onContextMenu: (e: React.MouseEvent) => handleContextMenu(e, folder.id, 'folder'),
+  }));
+
+  const letterItems = currentContent.drafts.map(draft => {
+    const subject = draft.subject.trim();
+    return {
+      id: draft.id,
+      title: subject || untitledLabel,
+      untitled: !subject,
+      subject,
+      recipient: summarizeRecipient(draft.recipient) || t('defaults.noRecipient'),
+      snippet: truncateText(htmlToPlainText(draft.content || draft.body || ''), 140),
+      dateLabel: formatRelativeDate(draft.updatedAt, t as never, i18n.language),
+      onOpen: () => handleItemClick(draft.id, 'file'),
+      onContextMenu: (e: React.MouseEvent) => handleContextMenu(e, draft.id, 'file'),
+    };
+  });
+
   return (
-    <div className="p-4 max-w-screen-xl mx-auto">
+    <div className="explorer-page">
       <Toast ref={toast} />
       <ContextMenu model={menuItems} ref={cm} />
       
-      <ExplorerActionBar 
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        sortKey={sortKey}
-        onSortChange={setSortKey}
-        onNewFolder={handleNewFolder}
-        onNewLetter={handleNewLetter}
-      />
-
-      {(currentContent.folders.length === 0 && currentContent.drafts.length === 0) ? (
-        <div className="flex flex-column align-items-center justify-content-center p-8 text-500 surface-card border-round shadow-1 mt-4">
-          <i className="pi pi-folder-open text-6xl mb-4"></i>
-          <span className="text-xl">{t('emptyFolder')}</span>
-          <div className="flex gap-2 mt-4">
-            <Button label={t('newFolder')} icon="pi pi-folder-plus" onClick={handleNewFolder} className="p-button-text" />
-            <Button label={t('newLetter')} icon="pi pi-plus" onClick={handleNewLetter} className="p-button-text" />
-          </div>
+      <div className="explorer-header">
+        <div className="explorer-heading">
+          <h1 className="explorer-title">{heading}</h1>
+          <p className="explorer-subtitle">{summaryLine}</p>
         </div>
+        <ExplorerActionBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          sortKey={sortKey}
+          onSortChange={setSortKey}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onNewFolder={handleNewFolder}
+          onNewLetter={handleNewLetter}
+        />
+      </div>
+
+      {isEmpty ? (
+        <div className="explorer-empty">
+          <span className="explorer-empty-icon" aria-hidden>
+            <i className={`pi ${searchQuery ? 'pi-search' : 'pi-envelope'}`} />
+          </span>
+          <h2 className="explorer-empty-title">{searchQuery ? t('noResults') : t('emptyFolder')}</h2>
+          {!searchQuery && (
+            <>
+              <p className="explorer-empty-text">{t('emptyFolderHint')}</p>
+              <div className="flex gap-2 mt-2">
+                <Button label={t('writeFirstLetter')} icon="pi pi-plus" onClick={handleNewLetter} />
+                <Button label={t('newFolder')} icon="pi pi-folder-plus" onClick={handleNewFolder} outlined severity="secondary" />
+              </div>
+            </>
+          )}
+        </div>
+      ) : viewMode === 'grid' ? (
+        <>
+          {folderItems.length > 0 && (
+            <section className="explorer-section" aria-label={t('sectionFolders')}>
+              <h2 className="explorer-section-title">{t('sectionFolders')}</h2>
+              <div className="folder-grid">
+                {folderItems.map((f) => (
+                  <FolderTile key={f.id} {...f} />
+                ))}
+              </div>
+            </section>
+          )}
+          {letterItems.length > 0 && (
+            <section className="explorer-section" aria-label={t('sectionLetters')}>
+              <h2 className="explorer-section-title">{t('sectionLetters')}</h2>
+              <div className="letter-grid">
+                {letterItems.map((l) => (
+                  <LetterCard key={l.id} {...l} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       ) : (
-        <FileGrid>
-          {currentContent.folders.map(folder => {
-            const itemCount = drafts.filter(d => d.parentId === folder.id).length + folders.filter(f => f.parentId === folder.id).length;
-            return (
-              <FileGridItem 
-                key={folder.id}
-                id={folder.id}
-                name={folder.name}
-                type="folder"
-                updatedAt={folder.updatedAt}
-                itemCount={itemCount}
-                onClick={handleItemClick}
-                onContextMenu={handleContextMenu}
-              />
-            );
-          })}
-          {currentContent.drafts.map(draft => {
-            const plain = htmlToPlainText(draft.content || draft.body || '');
-            let snippet = plain.substring(0, 100);
-            if (plain.length > 100) snippet += '...';
-            return (
-              <FileGridItem 
-                key={draft.id}
-                id={draft.id}
-                name={draft.subject || untitledLabel}
-                subtitle={draft.recipient || t('defaults.noRecipient')}
-                snippet={snippet}
-                type="file"
-                updatedAt={draft.updatedAt}
-                onClick={handleItemClick}
-                onContextMenu={handleContextMenu}
-              />
-            );
-          })}
-        </FileGrid>
+        <div className="explorer-list" role="list">
+          <div className="explorer-row is-header" aria-hidden>
+            <span />
+            <span>{t('columnSubject')}</span>
+            <span>{t('columnRecipient')}</span>
+            <span>{t('columnChanged')}</span>
+          </div>
+          {folderItems.map((f) => (
+            <div role="listitem" key={f.id}>
+              <FolderRow {...f} />
+            </div>
+          ))}
+          {letterItems.map((l) => (
+            <div role="listitem" key={l.id}>
+              <LetterRow {...l} />
+            </div>
+          ))}
+        </div>
       )}
 
       <Dialog 

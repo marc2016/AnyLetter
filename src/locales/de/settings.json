@@ -9,5 +9,15 @@
   "apiKeySaved": "Gespeichert",
   "apiKeyRemove": "Entfernen",
   "addressSearchLabel": "Online-Adresssuche beim Empfänger",
-  "addressSearchHint": "Schlägt beim Tippen Adressen aus OpenStreetMap vor (über den öffentlichen Dienst Photon von Komoot). Dabei wird dein Suchbegriff an photon.komoot.io gesendet. Bisherige Empfänger werden immer offline vorgeschlagen."
+  "addressSearchHint": "Schlägt beim Tippen Adressen aus OpenStreetMap vor (über den öffentlichen Dienst Photon von Komoot). Dabei wird dein Suchbegriff an photon.komoot.io gesendet. Bisherige Empfänger werden immer offline vorgeschlagen.",
+  "generalSection": "Allgemein",
+  "languageHint": "Sprache der Oberfläche und Vorgabe für neue Briefe",
+  "themeLabel": "Erscheinungsbild",
+  "themeHint": "„System“ folgt der Einstellung deines Rechners.",
+  "theme": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "addressSection": "Adresssuche"
 }

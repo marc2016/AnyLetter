@@ -4,20 +4,19 @@
 TBD - created by archiving change add-file-explorer. Update Purpose after archive.
 ## Requirements
 ### Requirement: Grid-based File Explorer
-The system SHALL display a grid view of folders and letter drafts on the application startup screen, replacing the flat list view. The grid items SHALL be rendered as rich cards with a fixed width and uniform height so tiles do not resize when the browser window changes. Letter card preview text SHALL be plain text derived from letter content with HTML markup removed, truncated to approximately 100 characters. Cards SHALL display the modification date, plain-text snippets for letters, and child item counts for folders, and SHALL exhibit interactive hover elevation effects.
+The system SHALL display folders and letter drafts on the application startup screen in a grid view by default. Folders SHALL be shown as compact tiles with a coloured folder icon, the folder name and the number of contained items, in a section labelled "Folders". Letters SHALL be shown as cards in a section labelled "Letters", each with a miniature page preview (subject and the start of the text), the subject (or "Untitled letter"), the recipient summarised as name and town, and the modification date ("Today, hh:mm", "Yesterday" or the date). Letter preview text SHALL be plain text derived from the letter content with HTML removed, with paragraphs separated by a space, truncated at a word boundary. Cards SHALL use a responsive column grid and show a hover effect.
 
 #### Scenario: User launches application
 - **WHEN** the user starts the application
-- **THEN** the startup view shows a grid of files and folders rendered as interactive cards of consistent size located at the root level
+- **THEN** the startup view shows folder tiles and letter cards of the root level
 
 #### Scenario: Letter card shows plain-text snippet
-- **WHEN** a letter draft has HTML content in its body
-- **THEN** the card preview shows readable plain text without HTML tags, truncated to approximately 100 characters
+- **WHEN** a letter draft has several paragraphs of HTML content
+- **THEN** the card preview shows readable plain text without HTML tags and with a space between the paragraphs
 
-#### Scenario: Grid cards maintain fixed size on resize
-- **WHEN** the user resizes the browser window
-- **THEN** individual card width and height remain unchanged and only the number of columns may change
-
+#### Scenario: Recipient summary
+- **WHEN** a letter's recipient is "FitClub GmbH / Am Park 1 / 10115 Berlin"
+- **THEN** the card shows "FitClub GmbH · Berlin"
 ### Requirement: Breadcrumb Navigation
 The system SHALL provide breadcrumb navigation for folder hierarchies in the global application Menubar (not as a separate control inside the explorer content area), allowing users to navigate through folder paths and return to the explorer root.
 
@@ -64,3 +63,24 @@ The system SHALL display a confirmation dialog before deleting any item (file or
 #### Scenario: User attempts to delete an item
 - **WHEN** the user selects the "Delete" action from the context menu
 - **THEN** a confirmation dialog appears asking if the user is sure, and the deletion only proceeds if confirmed
+
+### Requirement: Explorer header
+The explorer SHALL show a heading with the current folder name ("All letters" at the root, "Search: …" while searching) and a line with the number of letters and folders, next to a toolbar with search, sort order, view toggle, "New folder" and "New letter".
+
+#### Scenario: User opens a folder
+- **WHEN** the user opens the folder "Versicherungen" containing three letters
+- **THEN** the heading reads "Versicherungen" and the summary line reads "3 letters"
+
+### Requirement: List view
+The explorer SHALL offer a list view with one row per folder and letter showing subject, recipient and modification date. The chosen view SHALL be remembered across restarts.
+
+#### Scenario: User switches to the list view
+- **WHEN** the user activates the list view toggle
+- **THEN** items are shown as rows, folders first, and the list view is shown again after a restart
+
+### Requirement: Empty state
+An empty folder SHALL show a short explanation with buttons to write a letter and to create a folder; a search without matches SHALL show "No results".
+
+#### Scenario: Empty root
+- **WHEN** the user has no letters and no folders
+- **THEN** the explorer shows the empty state with a "Write a letter" button

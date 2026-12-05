@@ -2,7 +2,7 @@
   "title": "Edit letter",
   "recipient": "Recipient",
   "sender": "Sender",
-  "notes": "Notes",
+  "notes": "Remarks zone",
   "info": "Info block",
   "date": "Date",
   "subject": "Subject",
@@ -10,9 +10,30 @@
   "footer": "Footer",
   "recipientSearch": {
     "label": "Search recipient",
-    "placeholder": "Search recipient (previous letters) …",
-    "placeholderOnline": "Search recipient or address …",
+    "placeholder": "Search recipient – previous letters",
+    "placeholderOnline": "Search recipient – previous letters or address",
     "previous": "Previous recipients",
     "addresses": "Addresses"
+  },
+  "sections": {
+    "addresses": "Addresses",
+    "header": "Letterhead",
+    "content": "Content"
+  },
+  "addExtras": "Add remarks, info block or footer",
+  "saveState": {
+    "saved": "Saved",
+    "pending": "Saving …",
+    "error": "Saving failed"
+  },
+  "wordCount_one": "{{count}} word",
+  "wordCount_other": "{{count}} words",
+  "format": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "clear": "Clear formatting"
   }
 }
