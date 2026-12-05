@@ -1,12 +1,6 @@
 /// <reference types="vitest" />
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-
-const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-const pakoZlib = (file: string) =>
-  path.resolve(projectRoot, "node_modules/pako/lib/zlib", file);
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -14,16 +8,8 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(async () => ({
   plugins: [react()],
   envPrefix: ["VITE_", "TAURI_"],
-  resolve: {
-    alias: {
-      "pako/lib/zlib/zstream.js": pakoZlib("zstream.js"),
-      "pako/lib/zlib/deflate.js": pakoZlib("deflate.js"),
-      "pako/lib/zlib/inflate.js": pakoZlib("inflate.js"),
-      "pako/lib/zlib/constants.js": pakoZlib("constants.js"),
-    },
-  },
   optimizeDeps: {
-    include: ["@react-pdf/renderer", "pako"],
+    include: ["@react-pdf/renderer"],
   },
   test: {
     environment: "jsdom",
