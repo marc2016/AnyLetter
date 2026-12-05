@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { InputText } from "primereact/inputtext";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
 
@@ -34,15 +36,17 @@ export function ExplorerActionBar({
   return (
     <div className="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div className="flex align-items-center gap-2">
-        <span className="p-input-icon-left">
-          <i className="pi pi-search" />
+        <IconField iconPosition="left">
+          <InputIcon className="pi pi-search" />
           <InputText
+            type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
             className="p-inputtext-sm"
           />
-        </span>
+        </IconField>
         <Dropdown
           value={sortKey}
           options={sortOptions}
