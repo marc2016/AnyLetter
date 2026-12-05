@@ -230,20 +230,9 @@ html, body, #root {
   color: var(--app-shell-chrome-accent);
 }
 
-.app-shell-logo {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 6px;
-  background: var(--app-accent);
-  color: var(--app-on-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-}
-
-.app-shell-titlebar .app-shell-brand .app-shell-logo .pi {
-  color: var(--app-on-accent);
+.app-logo {
+  display: block;
+  flex-shrink: 0;
 }
 
 .app-shell-titlebar .app-shell-breadcrumb .p-breadcrumb,

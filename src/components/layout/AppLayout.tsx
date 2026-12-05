@@ -7,6 +7,7 @@ import { isTauriDesktop, usesMacOsOverlayTitlebar } from "../../utils/platform";
 import { AppShellTitlebar } from "./AppShellTitlebar";
 import { SettingsButton } from "./SettingsButton";
 import { WindowControls } from "./WindowControls";
+import { AppLogo } from "./AppLogo";
 
 export function AppLayout() {
   const { t } = useTranslation("common");
@@ -37,9 +38,7 @@ export function AppLayout() {
           }
         }}
       >
-        <span className="app-shell-logo" aria-hidden>
-          <i className="pi pi-envelope" />
-        </span>
+        <AppLogo size={24} />
         <span className="text-base font-semibold transition-colors">
           {t("appName")}
         </span>

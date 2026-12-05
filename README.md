@@ -110,6 +110,16 @@ npm test
 
 Installierbare Artefakte liegen nach `npm run build:desktop` unter `src-tauri/target/release/bundle/`.
 
+### App-Icon
+
+Das Logo (Umschlag mit Petrol-Siegel) liegt als Vektorgrafik vor:
+
+- `src-tauri/icons/app-icon.svg`: macOS-Raster (824 px Fläche auf 1024 px), Quelle für `icon.icns` und die PNGs
+- `src-tauri/icons/app-icon-windows.svg`: randlose Fassung, Quelle für `icon.ico` und die `Square*`-Kacheln
+- `public/logo.svg`: Favicon; `src/components/layout/AppLogo.tsx`: Logo in der Titelleiste
+
+Nach einer Änderung beide SVGs als 1024-px-PNG exportieren und mit `npx tauri icon <png> -o src-tauri/icons` die Größen neu erzeugen (für Windows `icon.ico`, `Square*.png` und `StoreLogo.png` aus der randlosen Fassung übernehmen).
+
 ## Release über GitHub Actions
 
 Der Workflow `.github/workflows/release.yml` baut Installer für **Windows** (`.msi`, `-setup.exe`) und **macOS** (Apple Silicon und Intel, `.dmg`) mit [tauri-action](https://github.com/tauri-apps/tauri-action).
