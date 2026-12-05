@@ -115,9 +115,47 @@ Der Workflow `.github/workflows/release.yml` baut Installer für **Windows** (`.
 2. Passenden Tag pushen, z. B. `git tag v0.2.0 && git push origin v0.2.0`
 3. Der Workflow erstellt einen **Release-Entwurf** mit allen Installern; auf GitHub prüfen und veröffentlichen
 
-Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Installer sind derzeit nicht signiert.
+Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Windows-Installer sind nicht signiert.
+
+### macOS signieren und notarisieren (optional)
+
+Ohne die folgenden Repository-Secrets (*Settings → Secrets and variables → Actions*) bleiben die macOS-Builds unsigniert. Voraussetzung ist eine Mitgliedschaft im [Apple Developer Program](https://developer.apple.com/programs/).
+
+| Secret | Inhalt |
+|--------|--------|
+| `APPLE_CERTIFICATE` | „Developer ID Application“-Zertifikat als `.p12`, Base64-kodiert (`base64 -i cert.p12 \| pbcopy`) |
+| `APPLE_CERTIFICATE_PASSWORD` | Passwort des `.p12`-Exports |
+| `APPLE_SIGNING_IDENTITY` | z. B. `Developer ID Application: Vorname Nachname (TEAMID)` |
+| `APPLE_ID` | Apple-ID (für die Notarisierung) |
+| `APPLE_PASSWORD` | app-spezifisches Passwort von appleid.apple.com |
+| `APPLE_TEAM_ID` | Team-ID aus dem Developer-Portal |
+
+Mit den ersten drei Secrets wird signiert, mit allen sechs zusätzlich notarisiert (keine Warnung beim Öffnen).
+
+### Mac App Store
+
+Der Workflow `.github/workflows/appstore.yml` (manuell starten) baut ein signiertes Universal-Paket (Apple Silicon + Intel) mit App Sandbox und lädt es als Workflow-Artefakt `anyletter-mac-app-store` hoch. Konfiguration: `src-tauri/tauri.appstore.conf.json` und `src-tauri/Entitlements.appstore.plist` (Sandbox, ausgehende Netzwerkverbindungen, vom Nutzer gewählte Dateien).
+
+Einmalig vorbereiten:
+
+1. Im Developer-Portal eine **App-ID** `dev.lammers.anyletter` registrieren
+2. Zertifikate **„Apple Distribution“** und **„Mac Installer Distribution“** erstellen und jeweils als `.p12` exportieren
+3. Ein Provisioning Profile vom Typ **„Mac App Store Connect“** für die App-ID und das Distribution-Zertifikat erstellen
+4. In **App Store Connect** die App anlegen (Name, Beschreibung, Screenshots, Datenschutzerklärung, App-Datenschutzangaben: Briefinhalte gehen bei Nutzung des KI-Assistenten an Anthropic, Suchbegriffe bei aktivierter Online-Adresssuche an Photon)
+5. Repository-Secrets anlegen:
+
+| Secret | Inhalt |
+|--------|--------|
+| `APPLE_TEAM_ID` | Team-ID |
+| `APPLE_DISTRIBUTION_CERTIFICATE` / `…_PASSWORD` | „Apple Distribution“-`.p12` (Base64) und Passwort |
+| `APPLE_INSTALLER_CERTIFICATE` / `…_PASSWORD` | „Mac Installer Distribution“-`.p12` (Base64) und Passwort |
+| `APPLE_PROVISIONING_PROFILE` | `.provisionprofile`, Base64-kodiert |
+
+Pro Upload: Workflow starten (die Build-Nummer muss bei erneutem Upload derselben Version steigen; leer = Laufnummer), `.pkg` herunterladen und mit Apples **Transporter**-App zu App Store Connect hochladen.
 
 ## Datenspeicherung
+
+Die Bundle-ID ist `dev.lammers.anyletter` (bis 0.1.0: `com.marclammers.tauri-app`). Beim ersten Start nach der Umstellung kopiert die App vorhandene Entwürfe und Ordner aus dem alten Datenverzeichnis; das alte Verzeichnis bleibt unverändert. In der Sandbox-Version aus dem App Store ist das alte Verzeichnis nicht erreichbar.
 
 Der Anthropic-API-Schlüssel, die Sprachwahl und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
 

@@ -61,6 +61,39 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      # Signing and notarization are optional: without these secrets the
+      # macOS builds stay unsigned. See README ("macOS signieren").
+      - name: Enable macOS signing (if configured)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "No APPLE_CERTIFICATE secret: building unsigned."
+            exit 0
+          fi
+          {
+            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+          } >> "$GITHUB_ENV"
+          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            {
+              echo "APPLE_ID=$APPLE_ID"
+              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+            echo "Signing and notarizing."
+          else
+            echo "Signing without notarization (APPLE_ID, APPLE_PASSWORD or APPLE_TEAM_ID missing)."
+          fi
+
       - name: Run tests
         run: npm test
 
@@ -78,7 +111,7 @@ jobs:
             - **macOS (Apple Silicon):** `aarch64.dmg`
             - **macOS (Intel):** `x64.dmg`
 
-            Die Installer sind nicht signiert. macOS: beim ersten Start Rechtsklick → Öffnen. Windows: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen.
+            Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. Falls auch die macOS-Version unsigniert ist: beim ersten Start Rechtsklick → Öffnen.
           releaseDraft: true
           prerelease: false
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}

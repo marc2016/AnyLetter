@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Mac App Store provisioning profile (decoded in CI, never commit)
+src-tauri/embedded.provisionprofile
+*.provisionprofile
