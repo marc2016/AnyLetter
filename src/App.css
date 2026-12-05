@@ -211,6 +211,30 @@ html, body, #root {
   font-weight: 600;
 }
 
+.app-settings-section-title {
+  margin: 2rem 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.app-settings-api-key {
+  flex: 1;
+}
+
+.app-settings-api-key .p-icon-field,
+.app-settings-api-key input {
+  width: 100%;
+}
+
+.app-settings-saved {
+  color: var(--green-600);
+}
+
+.app-settings-hint {
+  color: var(--text-color-secondary);
+  line-height: 1.4;
+}
+
 .app-language-selector--settings {
   max-width: 16rem;
 }
@@ -218,4 +242,25 @@ html, body, #root {
 .app-lang-flag {
   font-size: 1.125rem;
   line-height: 1;
+}
+
+.ai-assistant-result-box {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-50);
+}
+
+.ai-assistant-result-body {
+  max-height: 22rem;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.ai-assistant-result-body p {
+  margin: 0 0 0.75rem;
+}
+
+.ai-assistant-result-body p:last-child {
+  margin-bottom: 0;
 }

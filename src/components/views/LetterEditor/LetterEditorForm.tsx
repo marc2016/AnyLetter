@@ -1,27 +1,50 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "primereact/button";
 import { FloatLabel } from "primereact/floatlabel";
 import { InputTextarea } from "primereact/inputtextarea";
 import { InputText } from "primereact/inputtext";
 import { Calendar } from "primereact/calendar";
 import { Editor } from "primereact/editor";
 import { LetterData } from "../../../models/letterData";
+import { AiAssistantDialog, AssistantApplyPayload } from "./AiAssistantDialog";
 
 interface LetterEditorFormProps {
   data: LetterData;
   onUpdate: (field: keyof LetterData, value: any) => void;
   onFocusField: (field: string | null) => void;
+  onApplyAssistant: (payload: AssistantApplyPayload) => void;
 }
 
 export function LetterEditorForm({
   data,
   onUpdate,
   onFocusField,
+  onApplyAssistant,
 }: LetterEditorFormProps) {
   const { t, i18n } = useTranslation("editor");
+  const { t: tAssistant } = useTranslation("assistant");
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   return (
     <div className="flex flex-column h-full w-full overflow-y-auto pr-3">
-      <h2 className="mt-0 mb-5 text-900">{t("title")}</h2>
+      <div className="flex align-items-center justify-content-between gap-3 mb-5">
+        <h2 className="m-0 text-900">{t("title")}</h2>
+        <Button
+          type="button"
+          label={tAssistant("open")}
+          icon="pi pi-sparkles"
+          outlined
+          size="small"
+          onClick={() => setAssistantOpen(true)}
+        />
+      </div>
+      <AiAssistantDialog
+        visible={assistantOpen}
+        data={data}
+        onHide={() => setAssistantOpen(false)}
+        onApply={onApplyAssistant}
+      />
       
       <div className="grid formgrid">
         <div className="col-12 md:col-6 mb-4">

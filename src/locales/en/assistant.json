@@ -1,0 +1,52 @@
+{
+  "open": "AI assistant",
+  "title": "AI assistant",
+  "actions": {
+    "draft": "Draft",
+    "rewrite": "Rewrite",
+    "proofread": "Proofread",
+    "translate": "Translate"
+  },
+  "draftNotesLabel": "What is the letter about? Bullet points are enough.",
+  "draftNotesPlaceholder": "e.g. cancel my gym membership as of March 31, member number 4711, ask for written confirmation",
+  "draftHint": "Subject and body are written from scratch. Sender and recipient are used for the salutation and signature.",
+  "languageLabel": "Letter language",
+  "languages": {
+    "de": "German",
+    "en": "English"
+  },
+  "styleLabel": "Style",
+  "styles": {
+    "formal": "More formal",
+    "shorter": "Shorter",
+    "friendlier": "Friendlier"
+  },
+  "rewriteHint": "The whole body is rewritten.",
+  "proofreadHint": "Checks the body for spelling, grammar and style.",
+  "translateHint": "Subject and body are translated.",
+  "emptyContent": "The letter has no body yet. Use “Draft” first or write some text.",
+  "formattingNote": "Note: formatting such as bold or lists is lost when applying.",
+  "generate": "Generate",
+  "generating": "Claude is writing …",
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "discard": "Discard",
+  "back": "Back",
+  "resultSubject": "Subject",
+  "resultBody": "Body",
+  "resultChanges": "Corrections",
+  "noChanges": "No corrections needed.",
+  "missingKeyTitle": "No API key set",
+  "missingKeyText": "The AI assistant needs your own Anthropic API key. You can enter it in the settings.",
+  "openSettings": "Open settings",
+  "privacyNote": "Generating sends the contents of this letter to Anthropic (Claude).",
+  "errors": {
+    "missingKey": "No API key is set.",
+    "invalidKey": "The API key was rejected. Please check it in the settings.",
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "network": "Anthropic cannot be reached. Please check your internet connection.",
+    "refused": "Claude declined this request.",
+    "badResponse": "The response could not be processed. Please try again.",
+    "unknown": "Something went wrong while generating."
+  }
+}

@@ -8,6 +8,7 @@ import deEditor from "../locales/de/editor.json";
 import deBreadcrumb from "../locales/de/breadcrumb.json";
 import dePreview from "../locales/de/preview.json";
 import deSettings from "../locales/de/settings.json";
+import deAssistant from "../locales/de/assistant.json";
 
 import enCommon from "../locales/en/common.json";
 import enExplorer from "../locales/en/explorer.json";
@@ -15,6 +16,7 @@ import enEditor from "../locales/en/editor.json";
 import enBreadcrumb from "../locales/en/breadcrumb.json";
 import enPreview from "../locales/en/preview.json";
 import enSettings from "../locales/en/settings.json";
+import enAssistant from "../locales/en/assistant.json";
 
 export const APP_LOCALE_STORAGE_KEY = "app.locale";
 export const SUPPORTED_LANGUAGES = ["de", "en"] as const;
@@ -28,6 +30,7 @@ const resources = {
     breadcrumb: deBreadcrumb,
     preview: dePreview,
     settings: deSettings,
+    assistant: deAssistant,
   },
   en: {
     common: enCommon,
@@ -36,6 +39,7 @@ const resources = {
     breadcrumb: enBreadcrumb,
     preview: enPreview,
     settings: enSettings,
+    assistant: enAssistant,
   },
 };
 
@@ -48,7 +52,7 @@ void i18n
     fallbackLng: "en",
     load: "languageOnly",
     defaultNS: "common",
-    ns: ["common", "explorer", "editor", "breadcrumb", "preview", "settings"],
+    ns: ["common", "explorer", "editor", "breadcrumb", "preview", "settings", "assistant"],
     detection: {
       order: ["localStorage", "navigator"],
       lookupLocalStorage: APP_LOCALE_STORAGE_KEY,

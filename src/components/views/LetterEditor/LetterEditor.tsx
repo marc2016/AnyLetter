@@ -5,6 +5,7 @@ import { Splitter, SplitterPanel } from "primereact/splitter";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { LetterEditorForm } from "./LetterEditorForm";
 import { LetterPreview } from "./LetterPreview";
+import type { AssistantApplyPayload } from "./AiAssistantDialog";
 import { useDrafts } from "../../../context/DraftContext";
 import { LetterData } from "../../../models/letterData";
 import {
@@ -58,6 +59,14 @@ export function LetterEditor() {
     updateDraft(id, letterDataToDraftPartial(next));
   };
 
+  const handleApplyAssistant = ({ subject, content }: AssistantApplyPayload) => {
+    if (!id || !letterData) return;
+
+    const next = { ...letterData, content, ...(subject !== undefined ? { subject } : {}) };
+    setLetterData(next);
+    updateDraft(id, letterDataToDraftPartial(next));
+  };
+
   if (location.pathname === "/new" || isLoading || !letterData) {
     return (
       <div className="h-full w-full flex align-items-center justify-content-center surface-ground">
@@ -74,6 +83,7 @@ export function LetterEditor() {
             data={letterData}
             onUpdate={handleUpdate}
             onFocusField={setFocusedField}
+            onApplyAssistant={handleApplyAssistant}
           />
         </SplitterPanel>
         <SplitterPanel

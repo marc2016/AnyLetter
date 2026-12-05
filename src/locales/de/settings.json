@@ -1,5 +1,11 @@
 {
   "title": "Einstellungen",
   "languageLabel": "Sprache",
-  "openSettings": "Einstellungen"
+  "openSettings": "Einstellungen",
+  "aiSection": "KI-Assistent",
+  "apiKeyLabel": "Anthropic-API-Schlüssel",
+  "apiKeyPlaceholder": "sk-ant-…",
+  "apiKeyHint": "Den Schlüssel erstellst du in der Claude Console (platform.claude.com). Er wird nur auf diesem Gerät gespeichert. Inhalte werden nur an Anthropic gesendet, wenn du den Assistenten benutzt.",
+  "apiKeySaved": "Gespeichert",
+  "apiKeyRemove": "Entfernen"
 }

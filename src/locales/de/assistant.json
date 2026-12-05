@@ -1,0 +1,52 @@
+{
+  "open": "KI-Assistent",
+  "title": "KI-Assistent",
+  "actions": {
+    "draft": "Entwerfen",
+    "rewrite": "Umformulieren",
+    "proofread": "Korrektur lesen",
+    "translate": "Übersetzen"
+  },
+  "draftNotesLabel": "Worum geht es? Stichpunkte genügen.",
+  "draftNotesPlaceholder": "z. B. Kündigung des Fitnessstudio-Vertrags zum 31.03., Mitgliedsnummer 4711, Bitte um schriftliche Bestätigung",
+  "draftHint": "Betreff und Inhalt werden neu geschrieben. Absender und Empfänger fließen in Anrede und Unterschrift ein.",
+  "languageLabel": "Sprache des Briefs",
+  "languages": {
+    "de": "Deutsch",
+    "en": "Englisch"
+  },
+  "styleLabel": "Stil",
+  "styles": {
+    "formal": "Förmlicher",
+    "shorter": "Kürzer",
+    "friendlier": "Freundlicher"
+  },
+  "rewriteHint": "Der gesamte Inhalt wird umformuliert.",
+  "proofreadHint": "Rechtschreibung, Grammatik und Stil des Inhalts werden geprüft.",
+  "translateHint": "Betreff und Inhalt werden übersetzt.",
+  "emptyContent": "Der Brief hat noch keinen Inhalt. Nutze zuerst „Entwerfen“ oder schreibe einen Text.",
+  "formattingNote": "Hinweis: Formatierungen wie Fett oder Listen gehen beim Übernehmen verloren.",
+  "generate": "Generieren",
+  "generating": "Claude schreibt …",
+  "cancel": "Abbrechen",
+  "apply": "Übernehmen",
+  "discard": "Verwerfen",
+  "back": "Zurück",
+  "resultSubject": "Betreff",
+  "resultBody": "Inhalt",
+  "resultChanges": "Korrekturen",
+  "noChanges": "Keine Korrekturen nötig.",
+  "missingKeyTitle": "Kein API-Schlüssel hinterlegt",
+  "missingKeyText": "Für den KI-Assistenten brauchst du einen eigenen Anthropic-API-Schlüssel. Du kannst ihn in den Einstellungen eintragen.",
+  "openSettings": "Zu den Einstellungen",
+  "privacyNote": "Beim Generieren werden die Inhalte dieses Briefs an Anthropic (Claude) gesendet.",
+  "errors": {
+    "missingKey": "Es ist kein API-Schlüssel hinterlegt.",
+    "invalidKey": "Der API-Schlüssel wurde abgelehnt. Bitte prüfe ihn in den Einstellungen.",
+    "rateLimited": "Zu viele Anfragen. Bitte warte kurz und versuche es erneut.",
+    "network": "Anthropic ist nicht erreichbar. Bitte prüfe deine Internetverbindung.",
+    "refused": "Claude hat diese Anfrage abgelehnt.",
+    "badResponse": "Die Antwort konnte nicht verarbeitet werden. Bitte versuche es erneut.",
+    "unknown": "Beim Generieren ist ein Fehler aufgetreten."
+  }
+}

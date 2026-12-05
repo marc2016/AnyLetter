@@ -1,5 +1,11 @@
 {
   "title": "Settings",
   "languageLabel": "Language",
-  "openSettings": "Settings"
+  "openSettings": "Settings",
+  "aiSection": "AI assistant",
+  "apiKeyLabel": "Anthropic API key",
+  "apiKeyPlaceholder": "sk-ant-…",
+  "apiKeyHint": "Create a key in the Claude Console (platform.claude.com). It is stored on this device only. Letter contents are sent to Anthropic only when you use the assistant.",
+  "apiKeySaved": "Saved",
+  "apiKeyRemove": "Remove"
 }

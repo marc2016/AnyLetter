@@ -1,6 +1,6 @@
 # AnyLetter
 
-Desktop-App zum Schreiben, Verwalten und Exportieren von Briefen — offline, lokal auf dem Rechner, ohne Cloud.
+Desktop-App zum Schreiben, Verwalten und Exportieren von Briefen — lokal auf dem Rechner, ohne Cloud-Speicher. Ein optionaler KI-Assistent (Claude) hilft beim Formulieren.
 
 AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** mit Live-Vorschau auf DIN-A4, Ordnerstruktur für Entwürfe und PDF-Export.
 
@@ -23,9 +23,20 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 - Sortierung nach Name oder Änderungsdatum (Ordner immer vor Briefen)
 - Kontextmenü per Rechtsklick
 
+### KI-Assistent (optional)
+
+- Button **„KI-Assistent“** im Brief-Editor, angebunden an Claude (Anthropic)
+- **Entwerfen:** aus Stichpunkten entstehen Betreff und Brieftext (Deutsch oder Englisch)
+- **Umformulieren:** förmlicher, kürzer oder freundlicher
+- **Korrektur lesen:** korrigierter Text plus Liste der Korrekturen
+- **Übersetzen:** Betreff und Inhalt ins Deutsche oder Englische
+- Ergebnis erscheint erst als Vorschau und wird nur auf „Übernehmen“ in den Brief geschrieben
+- Benötigt einen eigenen **Anthropic-API-Schlüssel** (Einstellungen → KI-Assistent); er wird nur lokal gespeichert
+- Briefinhalte werden **nur beim Generieren** an die Anthropic-API gesendet; ohne Schlüssel bleibt die App komplett offline
+
 ### Lokale Speicherung
 
-- Alle Daten bleiben **auf dem Gerät** — kein Netzwerk, keine Cloud
+- Alle Briefe und Ordner bleiben **auf dem Gerät** — keine Cloud-Synchronisierung
 - Jeder Entwurf und jeder Ordner als **eigene JSON-Datei** im App-Datenverzeichnis
 - Hierarchie über `parentId` (Ordner und Unterordner)
 - **Autosave** nach ca. 2,5 Sekunden Pause beim Bearbeiten
@@ -56,6 +67,7 @@ AnyLetter richtet sich an formelle Geschäftsbriefe nach **DIN 5008 (Form B)** m
 | Routing | React Router |
 | Editor | Quill (Rich Text) |
 | PDF | @react-pdf/renderer |
+| KI | Claude über [@anthropic-ai/sdk](https://github.com/anthropics/anthropic-sdk-typescript) |
 | i18n | i18next, react-i18next |
 | Tests | Vitest, Testing Library |
 | Build (Frontend) | Vite |
@@ -96,6 +108,8 @@ Installierbare Artefakte liegen nach `npm run build:desktop` unter `src-tauri/ta
 
 ## Datenspeicherung
 
+Der Anthropic-API-Schlüssel und die Sprachwahl liegen im lokalen Speicher der App-Webview.
+
 Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abgelegt (Tauri `AppData`, Unterordner `drafts`). Jede Entwurfs- oder Ordner-Datei ist ein JSON-Dokument mit Metadaten (`id`, `parentId`, `createdAt`, `updatedAt`) und den Brief-Feldern.
 
 ## Projektstruktur (Auszug)
@@ -103,6 +117,7 @@ Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abge
 ```
 src/                 React-App (Views, Komponenten, Hooks)
 src/pdf/             DIN-Layout und PDF-Generierung
+src/ai/              KI-Assistent (Prompts, Claude-Anbindung, API-Schlüssel)
 src/locales/         Übersetzungen (de/en)
 src/storage/         Lokale Persistenz (Tauri FS)
 src-tauri/           Tauri/Rust-Backend
