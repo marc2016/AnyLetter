@@ -107,6 +107,16 @@ npm test
 
 Installierbare Artefakte liegen nach `npm run build:desktop` unter `src-tauri/target/release/bundle/`.
 
+## Release über GitHub Actions
+
+Der Workflow `.github/workflows/release.yml` baut Installer für **Windows** (`.msi`, `-setup.exe`) und **macOS** (Apple Silicon und Intel, `.dmg`) mit [tauri-action](https://github.com/tauri-apps/tauri-action).
+
+1. Version in `src-tauri/tauri.conf.json` (und `package.json`, `src-tauri/Cargo.toml`) erhöhen und auf `main` pushen
+2. Passenden Tag pushen, z. B. `git tag v0.2.0 && git push origin v0.2.0`
+3. Der Workflow erstellt einen **Release-Entwurf** mit allen Installern; auf GitHub prüfen und veröffentlichen
+
+Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Installer sind derzeit nicht signiert.
+
 ## Datenspeicherung
 
 Der Anthropic-API-Schlüssel, die Sprachwahl und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.

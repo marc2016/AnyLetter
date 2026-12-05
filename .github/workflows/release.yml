@@ -1,0 +1,85 @@
+name: Build desktop apps
+
+# Push a version tag (e.g. v0.2.0) to build Windows and macOS installers and
+# attach them to a draft GitHub release. The tag must match "version" in
+# src-tauri/tauri.conf.json.
+# Run manually from the Actions tab to build without creating a release; the
+# installers are then available as workflow artifacts.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest # Apple Silicon (M1 and later)
+            args: --target aarch64-apple-darwin
+          - platform: macos-latest # Intel
+            args: --target x86_64-apple-darwin
+          - platform: windows-latest
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches app version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          app_version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${app_version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match app version v${app_version} in src-tauri/tauri.conf.json"
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          # The extra targets are only needed for the two macOS builds.
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.args }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Only tag builds create a (draft) release.
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: ${{ github.ref_type == 'tag' && format('AnyLetter {0}', github.ref_name) || '' }}
+          releaseBody: |
+            Installer zum Herunterladen:
+            - **Windows:** `.msi` oder `-setup.exe`
+            - **macOS (Apple Silicon):** `aarch64.dmg`
+            - **macOS (Intel):** `x64.dmg`
+
+            Die Installer sind nicht signiert. macOS: beim ersten Start Rechtsklick → Öffnen. Windows: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen.
+          releaseDraft: true
+          prerelease: false
+          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
+          args: ${{ matrix.args }}
