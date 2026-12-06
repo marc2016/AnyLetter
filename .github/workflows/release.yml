@@ -1,8 +1,9 @@
 name: Build desktop apps
 
-# Push a version tag (e.g. v0.2.0) to build Windows and macOS installers and
-# attach them to a draft GitHub release. The tag must match "version" in
-# src-tauri/tauri.conf.json.
+# Push a version tag to release:   git tag v0.2.0 && git push origin v0.2.0
+# The version is taken from the tag (no need to edit the version files), the
+# Windows and macOS installers are built and attached to a GitHub release, and
+# the release is published with generated release notes once all builds pass.
 # Run manually from the Actions tab to build without creating a release; the
 # installers are then available as workflow artifacts.
 on:
@@ -12,7 +13,48 @@ on:
   workflow_dispatch:
 
 jobs:
+  create-release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.create.outputs.release_id }}
+    steps:
+      - name: Check tag format
+        shell: bash
+        run: |
+          # Windows installers (MSI) only accept plain numeric versions.
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME is not of the form vMAJOR.MINOR.PATCH (e.g. v0.2.0)"
+            exit 1
+          fi
+
+      # One draft release up front, so the parallel builds upload into the same release.
+      - name: Create draft release
+        id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: |
+            Installer zum Herunterladen:
+            - **Windows:** `.msi` oder `-setup.exe`
+            - **macOS (Apple Silicon):** `aarch64.dmg`
+            - **macOS (Intel):** `x64.dmg`
+
+            Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. macOS (ohne Apple-Zertifikat nur ad hoc signiert): App einmal öffnen, dann unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$GITHUB_REF_NAME" \
+            -f name="AnyLetter $GITHUB_REF_NAME" \
+            -f body="$BODY" \
+            -F draft=true \
+            --jq .id)
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: create-release
+    # Also run for manual starts, where create-release is skipped.
+    if: ${{ !cancelled() && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped') }}
     permissions:
       contents: write
     strategy:
@@ -30,15 +72,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check tag matches app version
+      - name: Use version from tag
         if: github.ref_type == 'tag'
         shell: bash
         run: |
-          app_version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          if [ "${GITHUB_REF_NAME}" != "v${app_version}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match app version v${app_version} in src-tauri/tauri.conf.json"
-            exit 1
-          fi
+          node -e '
+            const fs = require("fs");
+            const version = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            for (const file of ["package.json", "src-tauri/tauri.conf.json"]) {
+              const json = JSON.parse(fs.readFileSync(file, "utf8"));
+              json.version = version;
+              fs.writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
+            }
+            const cargo = "src-tauri/Cargo.toml";
+            fs.writeFileSync(cargo, fs.readFileSync(cargo, "utf8").replace(/^version = ".*"$/m, `version = "${version}"`));
+            console.log(`Building version ${version}`);
+          '
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -106,17 +155,35 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Only tag builds create a (draft) release.
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: ${{ github.ref_type == 'tag' && format('AnyLetter {0}', github.ref_name) || '' }}
-          releaseBody: |
-            Installer zum Herunterladen:
-            - **Windows:** `.msi` oder `-setup.exe`
-            - **macOS (Apple Silicon):** `aarch64.dmg`
-            - **macOS (Intel):** `x64.dmg`
-
-            Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. macOS (ohne Apple-Zertifikat nur ad hoc signiert): App einmal öffnen, dann unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
-          releaseDraft: true
-          prerelease: false
+          # Tag builds upload into the draft release created above.
+          releaseId: ${{ needs.create-release.outputs.release_id }}
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
           args: ${{ matrix.args }}
+
+  publish-release:
+    needs: [create-release, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release with generated notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+        run: |
+          # Previous version tag, for the "what changed" list.
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | { cat; echo "$GITHUB_REF_NAME"; } | sort -V -u \
+            | grep -B1 -x "$GITHUB_REF_NAME" | grep -vx "$GITHUB_REF_NAME" || true)
+          notes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$GITHUB_REF_NAME" \
+            ${previous:+-f previous_tag_name="$previous"} \
+            --jq .body)
+          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq .body)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -f body="$body"$'\n\n'"$notes" \
+            -F draft=false \
+            -F make_latest=true > /dev/null
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"

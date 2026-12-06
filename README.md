@@ -170,9 +170,16 @@ Nach einer Änderung beide SVGs als 1024-px-PNG exportieren und mit `npx tauri i
 
 Der Workflow `.github/workflows/release.yml` baut Installer für **Windows** (`.msi`, `-setup.exe`) und **macOS** (Apple Silicon und Intel, `.dmg`) mit [tauri-action](https://github.com/tauri-apps/tauri-action).
 
-1. Version in `src-tauri/tauri.conf.json` (und `package.json`, `src-tauri/Cargo.toml`) erhöhen und auf `main` pushen
-2. Passenden Tag pushen, z. B. `git tag v0.2.0 && git push origin v0.2.0`
-3. Der Workflow erstellt einen **Release-Entwurf** mit allen Installern; auf GitHub prüfen und veröffentlichen
+Ein Release entsteht vollautomatisch aus einem Versions-Tag:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+1. Der Tag muss die Form `vMAJOR.MINOR.PATCH` haben (z. B. `v0.2.0`); andere Tags brechen mit einer Fehlermeldung ab
+2. Die Version wird **aus dem Tag übernommen** (`package.json`, `tauri.conf.json`, `Cargo.toml` werden im Build gesetzt; im Repository muss nichts angepasst werden)
+3. Der Workflow legt einen Release-Entwurf an, lädt alle Installer hoch und **veröffentlicht das Release**, sobald alle Builds erfolgreich sind, mit automatisch erzeugter Änderungsliste seit dem vorigen Tag
+4. Schlägt ein Build fehl, bleibt das Release ein Entwurf und kann auf GitHub gelöscht werden
 
 Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Windows-Installer sind nicht signiert.
 
