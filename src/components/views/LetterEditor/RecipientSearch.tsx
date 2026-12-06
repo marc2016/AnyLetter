@@ -53,10 +53,16 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
   const handleComplete = async (event: AutoCompleteCompleteEvent) => {
     const q = event.query;
     const previous = findPreviousRecipients(drafts, q, { excludeDraftId: draftId });
-    setGroups(buildGroups(previous, []));
-
+    const searchOnline = onlineEnabled && q.trim().length >= ADDRESS_SEARCH_MIN_LENGTH;
     abortRef.current?.abort();
-    if (!onlineEnabled || q.trim().length < ADDRESS_SEARCH_MIN_LENGTH) return;
+
+    // AutoComplete opens its panel only on the first suggestions update after a search.
+    // An empty offline result would close it before the online results arrive, so only
+    // show offline results now if there are any (an open panel then updates in place).
+    if (!searchOnline || previous.length > 0) {
+      setGroups(buildGroups(previous, []));
+    }
+    if (!searchOnline) return;
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -70,6 +76,7 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
       if (!controller.signal.aborted) {
         console.warn("Address search failed", error);
         setOnlineError(true);
+        setGroups(buildGroups(previous, []));
       }
     }
   };

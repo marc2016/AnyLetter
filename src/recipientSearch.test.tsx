@@ -52,14 +52,16 @@ describe("RecipientSearch", () => {
     localStorage.setItem(ADDRESS_SEARCH_STORAGE_KEY, "true");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        new Response(
+      // Answer like a real network: after the offline suggestions were already shown.
+      vi.fn(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        return new Response(
           JSON.stringify({
             features: [{ properties: { name: "Rathaus Bonn", street: "Bottlerplatz", housenumber: "1", postcode: "53111", city: "Bonn", countrycode: "DE" } }],
           }),
           { status: 200, headers: { "content-type": "application/json" } },
-        ),
-      ),
+        );
+      }),
     );
     const onSelect = renderSearch();
 
