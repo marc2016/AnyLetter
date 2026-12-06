@@ -90,7 +90,7 @@ describe("searchAddresses", () => {
   };
 
   it("queries Photon, formats and de-duplicates results, and caches them", async () => {
-    const fetchMock = vi.fn(async (_url: string) =>
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify(photonResponse), { status: 200, headers: { "content-type": "application/json" } }),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -102,6 +102,8 @@ describe("searchAddresses", () => {
     expect(url.origin + url.pathname).toBe("https://photon.komoot.io/api/");
     expect(url.searchParams.get("q")).toBe("FitClub Berlin");
     expect(url.searchParams.get("lang")).toBe("de");
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect((init.headers as Record<string, string>)["User-Agent"]).toMatch(/^AnyLetter/);
 
     await searchAddresses("fitclub berlin ", "de");
     expect(fetchMock).toHaveBeenCalledTimes(1);

@@ -1,8 +1,22 @@
+import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { RecipientSuggestion } from "./previousRecipients";
 
 export const ADDRESS_SEARCH_STORAGE_KEY = "app.addressSearchEnabled";
 export const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
 export const ADDRESS_SEARCH_MIN_LENGTH = 3;
+/** Photon's public instance rejects requests that do not identify the application. */
+export const ADDRESS_SEARCH_USER_AGENT = "AnyLetter (https://github.com/marc2016/AnyLetter)";
+
+/**
+ * In the app, requests go through the Tauri HTTP plugin (Rust side): no CORS checks
+ * in the webview, and the User-Agent can be set. In tests and a plain browser, use fetch.
+ */
+function httpFetch(input: string, init: RequestInit): Promise<Response> {
+  if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+    return tauriFetch(input, init);
+  }
+  return fetch(input, init);
+}
 
 export function isAddressSearchEnabled(): boolean {
   return localStorage.getItem(ADDRESS_SEARCH_STORAGE_KEY) === "true";
@@ -88,7 +102,10 @@ export async function searchAddresses(
   url.searchParams.set("limit", "8");
   url.searchParams.set("lang", language);
 
-  const response = await fetch(url.toString(), { signal });
+  const response = await httpFetch(url.toString(), {
+    signal,
+    headers: { "User-Agent": ADDRESS_SEARCH_USER_AGENT, Accept: "application/json" },
+  });
   if (!response.ok) {
     throw new Error(`Address search failed with status ${response.status}`);
   }

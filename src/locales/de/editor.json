@@ -13,7 +13,8 @@
     "placeholder": "Empfänger suchen – frühere Briefe",
     "placeholderOnline": "Empfänger suchen – frühere Briefe oder Adresse",
     "previous": "Bisherige Empfänger",
-    "addresses": "Adressen"
+    "addresses": "Adressen",
+    "onlineError": "Online-Adresssuche gerade nicht erreichbar. Frühere Empfänger werden weiter vorgeschlagen."
   },
   "sections": {
     "addresses": "Adressen",

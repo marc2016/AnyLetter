@@ -13,7 +13,8 @@
     "placeholder": "Search recipient – previous letters",
     "placeholderOnline": "Search recipient – previous letters or address",
     "previous": "Previous recipients",
-    "addresses": "Addresses"
+    "addresses": "Addresses",
+    "onlineError": "Online address search is unavailable right now. Previous recipients are still suggested."
   },
   "sections": {
     "addresses": "Addresses",

@@ -320,6 +320,15 @@ html, body, #root {
   pointer-events: none;
 }
 
+.recipient-search-error {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+}
+
 .recipient-search-panel .p-autocomplete-item {
   white-space: normal;
 }

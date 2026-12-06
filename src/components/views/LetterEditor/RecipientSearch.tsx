@@ -29,6 +29,7 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
   const [query, setQuery] = useState<string | RecipientSuggestion>("");
   const [groups, setGroups] = useState<SuggestionGroup[]>([]);
   const [onlineEnabled] = useState(() => isAddressSearchEnabled());
+  const [onlineError, setOnlineError] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -63,10 +64,12 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
       const addresses = await searchAddresses(q, language, controller.signal);
       if (!controller.signal.aborted) {
         setGroups(buildGroups(previous, addresses));
+        setOnlineError(false);
       }
     } catch (error) {
       if (!controller.signal.aborted) {
         console.warn("Address search failed", error);
+        setOnlineError(true);
       }
     }
   };
@@ -97,6 +100,7 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
   );
 
   return (
+    <>
     <div className="recipient-search-wrapper">
       <i className="pi pi-search" aria-hidden />
       <AutoComplete
@@ -128,5 +132,12 @@ export function RecipientSearch({ draftId, onSelect }: RecipientSearchProps) {
       panelClassName="recipient-search-panel"
       />
     </div>
+    {onlineError && (
+      <small className="recipient-search-error" role="status">
+        <i className="pi pi-exclamation-circle" aria-hidden />
+        {t("recipientSearch.onlineError")}
+      </small>
+    )}
+    </>
   );
 }
