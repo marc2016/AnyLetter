@@ -171,18 +171,13 @@ Nach einer Änderung beide SVGs als 1024-px-PNG exportieren und mit `npx tauri i
 
 Der Workflow `.github/workflows/release.yml` baut Installer für **Windows** (`.msi`, `-setup.exe`) und **macOS** (Apple Silicon und Intel, `.dmg`) mit [tauri-action](https://github.com/tauri-apps/tauri-action).
 
-Ein Release entsteht vollautomatisch aus einem Versions-Tag:
+Ein Release entsteht vollautomatisch, auf einem von drei Wegen:
 
-```bash
-git tag v0.2.0 && git push origin v0.2.0
-```
+- **Version erhöhen:** `version` in `package.json` (und `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`) auf z. B. `0.2.0` setzen und auf `main` pushen. Gibt es den Tag `v0.2.0` noch nicht, legt der Workflow ihn an und startet das Release. So kann auch Claude Code in der Cloud releasen, das selbst keine Tags pushen darf.
+- **Tag pushen:** `git tag v0.2.0 && git push origin v0.2.0` (der Tag muss auf einem Commit von `main` liegen); die Version wird dann aus dem Tag übernommen.
+- **Actions-Tab:** „Build desktop apps“ → „Run workflow“ mit einer Version wie `0.2.0`.
 
-1. Der Tag muss auf einem Commit von `main` liegen und die Form `vMAJOR.MINOR.PATCH` haben (z. B. `v0.2.0`); andere Tags brechen mit einer Fehlermeldung ab
-2. Die Version wird **aus dem Tag übernommen** (`package.json`, `tauri.conf.json`, `Cargo.toml` werden im Build gesetzt; im Repository muss nichts angepasst werden)
-3. Der Workflow legt einen Release-Entwurf an, lädt alle Installer hoch und **veröffentlicht das Release**, sobald alle Builds erfolgreich sind, mit automatisch erzeugter Änderungsliste seit dem vorigen Tag
-4. Schlägt ein Build fehl, bleibt das Release ein Entwurf und kann auf GitHub gelöscht werden
-
-Alternativ im Actions-Tab „Build desktop apps“ → „Run workflow“ eine Version eintragen (z. B. `0.2.0`, ohne `v`): Der Workflow legt dann den Tag `v0.2.0` auf dem gewählten Branch an und veröffentlicht das Release genauso.
+Danach laufen Tests und die Builds für Windows und macOS. Sind alle erfolgreich, wird das Release mit automatisch erzeugter Änderungsliste seit dem vorigen Tag veröffentlicht. Schlägt ein Build fehl, bleibt es ein Entwurf und kann auf GitHub gelöscht werden. Versionen müssen die Form `MAJOR.MINOR.PATCH` haben.
 
 Ein manueller Start ohne Version baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Windows-Installer sind nicht signiert.
 
