@@ -160,6 +160,18 @@ jobs:
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
           args: ${{ matrix.args }}
 
+      # macOS 26 shows the icon in a grey frame unless the app has an Assets.car
+      # (built from src-tauri/icons/AppIcon.icon) referenced by CFBundleIconName.
+      - name: Check macOS app icon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app=$(find src-tauri/target -maxdepth 5 -type d -path '*/bundle/macos/*.app' | head -1)
+          test -f "$app/Contents/Resources/Assets.car" || { echo "::error::Assets.car missing in $app"; exit 1; }
+          name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$app/Contents/Info.plist") \
+            || { echo "::error::CFBundleIconName missing in Info.plist"; exit 1; }
+          echo "App icon: Assets.car with icon \"$name\""
+
   publish-release:
     needs: [create-release, build]
     if: github.ref_type == 'tag'
