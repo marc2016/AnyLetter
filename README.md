@@ -162,6 +162,7 @@ Das Logo (Umschlag mit Petrol-Siegel) liegt als Vektorgrafik vor:
 
 - `src-tauri/icons/app-icon.svg`: macOS-Raster (824 px Fläche auf 1024 px), Quelle für `icon.icns` und die PNGs
 - `src-tauri/icons/app-icon-windows.svg`: randlose Fassung, Quelle für `icon.ico` und die `Square*`-Kacheln
+- `src-tauri/icons/AppIcon.icon`: Icon-Composer-Paket für macOS 26 (Hintergrundfarbe in `icon.json`, Motiv als `Assets/artwork.png` auf voller 1024-px-Fläche). Der Build erzeugt daraus `Assets.car` (benötigt Xcode 26); ohne dieses Paket zeigt macOS 26 das Icon verkleinert in einem grauen Rahmen. Ältere macOS-Versionen nutzen weiter `icon.icns`
 - `public/logo.svg`: Favicon; `src/components/layout/AppLogo.tsx`: Logo in der Titelleiste
 
 Nach einer Änderung beide SVGs als 1024-px-PNG exportieren und mit `npx tauri icon <png> -o src-tauri/icons` die Größen neu erzeugen (für Windows `icon.ico`, `Square*.png` und `StoreLogo.png` aus der randlosen Fassung übernehmen).
