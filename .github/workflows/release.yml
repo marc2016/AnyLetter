@@ -115,7 +115,7 @@ jobs:
             - **macOS (Apple Silicon):** `aarch64.dmg`
             - **macOS (Intel):** `x64.dmg`
 
-            Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. Falls auch die macOS-Version unsigniert ist: beim ersten Start Rechtsklick → Öffnen.
+            Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. macOS (ohne Apple-Zertifikat nur ad hoc signiert): App einmal öffnen, dann unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
           releaseDraft: true
           prerelease: false
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
