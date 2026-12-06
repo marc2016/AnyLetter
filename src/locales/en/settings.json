@@ -3,9 +3,17 @@
   "languageLabel": "Language",
   "openSettings": "Settings",
   "aiSection": "AI assistant",
-  "apiKeyLabel": "Anthropic API key",
-  "apiKeyPlaceholder": "sk-ant-…",
-  "apiKeyHint": "Create a key in the Claude Console (platform.claude.com). It is stored on this device only. Letter contents are sent to Anthropic only when you use the assistant.",
+  "apiKeyLabel": "API key for {{provider}}",
+  "apiKeyPlaceholder": {
+    "anthropic": "sk-ant-…",
+    "openai": "sk-…",
+    "google": "AIza…"
+  },
+  "apiKeyHint": {
+    "anthropic": "Create a key in the Claude Console (platform.claude.com). It is stored on this device only. Letter contents are sent to Anthropic only when you use the assistant.",
+    "openai": "Create a key on platform.openai.com under “API keys” (a ChatGPT subscription alone is not enough). It is stored on this device only. Letter contents are sent to OpenAI only when you use the assistant.",
+    "google": "Create a key in Google AI Studio (aistudio.google.com). It is stored on this device only. Letter contents are sent to Google only when you use the assistant."
+  },
   "apiKeySaved": "Saved",
   "apiKeyRemove": "Remove",
   "addressSearchLabel": "Online address search for recipients",
@@ -19,5 +27,13 @@
     "dark": "Dark",
     "system": "System"
   },
-  "addressSection": "Address search"
+  "addressSection": "Address search",
+  "providerLabel": "Provider",
+  "providerHint": "Which AI service powers the assistant. A separate key is stored for each provider.",
+  "modelLabel": "Model",
+  "modelLoad": "Load models",
+  "modelsLoaded_one": "{{count}} model found",
+  "modelsLoaded_other": "{{count}} models found",
+  "modelsError": "The models could not be loaded. Check the key and your internet connection.",
+  "modelHint": "Default: {{model}}. “Load models” shows which models your key can use; you can also type a model ID."
 }

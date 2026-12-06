@@ -8,7 +8,7 @@ import { InputTextarea } from "primereact/inputtextarea";
 import { Message } from "primereact/message";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { LetterData } from "../../../models/letterData";
-import { getAnthropicApiKey } from "../../../ai/aiSettings";
+import { AI_PROVIDER_SHORT_NAMES, AiConfig, getAiConfig } from "../../../ai/aiSettings";
 import {
   AssistantAction,
   AssistantError,
@@ -43,7 +43,9 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
   const navigate = useNavigate();
   const uiLanguage: LetterLanguage = i18n.language.startsWith("de") ? "de" : "en";
 
-  const [apiKey, setApiKey] = useState("");
+  const [config, setConfig] = useState<AiConfig>(() => getAiConfig());
+  const apiKey = config.apiKey;
+  const providerName = AI_PROVIDER_SHORT_NAMES[config.provider];
   const [action, setAction] = useState<AssistantAction>("draft");
   const [notes, setNotes] = useState("");
   const [draftLanguage, setDraftLanguage] = useState<LetterLanguage>(uiLanguage);
@@ -60,7 +62,7 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
 
   useEffect(() => {
     if (!visible) return;
-    setApiKey(getAnthropicApiKey());
+    setConfig(getAiConfig());
     setResult(null);
     setErrorCode(null);
     setAction(hasContent ? "rewrite" : "draft");
@@ -94,7 +96,7 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
     setErrorCode(null);
     setResult(null);
     try {
-      setResult(await runAssistant(apiKey, data, buildRequest(), controller.signal));
+      setResult(await runAssistant(config, data, buildRequest(), controller.signal));
     } catch (error) {
       if (controller.signal.aborted) return;
       console.error("AI assistant failed", error);
@@ -130,7 +132,7 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
   const renderMissingKey = () => (
     <div className="flex flex-column gap-3">
       <Message severity="info" text={t("missingKeyTitle")} className="w-full justify-content-start" />
-      <p className="m-0 line-height-3">{t("missingKeyText")}</p>
+      <p className="m-0 line-height-3">{t("missingKeyText", { provider: providerName })}</p>
       <div>
         <Button
           label={t("openSettings")}
@@ -220,7 +222,7 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
       {errorCode && (
         <Message
           severity="error"
-          text={t(`errors.${errorCode}`)}
+          text={t(`errors.${errorCode}`, { provider: providerName, model: config.model })}
           className="w-full justify-content-start"
         />
       )}
@@ -228,11 +230,11 @@ export function AiAssistantDialog({ visible, data, onHide, onApply }: AiAssistan
       {loading && (
         <div className="flex align-items-center gap-3 text-700">
           <ProgressSpinner style={{ width: "1.75rem", height: "1.75rem" }} strokeWidth="5" />
-          <span>{t("generating")}</span>
+          <span>{t("generating", { provider: providerName })}</span>
         </div>
       )}
 
-      <small className="text-500">{t("privacyNote")}</small>
+      <small className="text-500">{t("privacyNote", { provider: providerName, model: config.model })}</small>
     </div>
   );
 

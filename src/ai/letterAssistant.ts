@@ -1,8 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { LetterData } from "../models/letterData";
 import { parseQuillHtmlToParagraphs } from "../pdf/quillHtmlToPdf";
-
-export const ASSISTANT_MODEL = "claude-opus-5-5";
+import type { AiConfig } from "./aiSettings";
+import { generateStructured, ProviderError } from "./providers";
 
 export type AssistantAction = "draft" | "rewrite" | "proofread" | "translate";
 export type RewriteStyle = "formal" | "shorter" | "friendlier";
@@ -28,6 +27,7 @@ export type AssistantErrorCode =
   | "rateLimited"
   | "network"
   | "refused"
+  | "modelNotFound"
   | "badResponse"
   | "unknown";
 
@@ -198,66 +198,32 @@ export function paragraphsToQuillHtml(paragraphs: string[]): string {
 
 function toAssistantError(error: unknown): AssistantError {
   if (error instanceof AssistantError) return error;
-  if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
-    return new AssistantError("invalidKey", error.message);
-  }
-  if (error instanceof Anthropic.RateLimitError) {
-    return new AssistantError("rateLimited", error.message);
-  }
-  if (error instanceof Anthropic.APIConnectionError) {
-    return new AssistantError("network", error.message);
-  }
-  if (error instanceof Anthropic.APIError) {
-    return new AssistantError("unknown", `${error.status ?? ""} ${error.message}`.trim());
-  }
+  if (error instanceof ProviderError) return new AssistantError(error.code, error.message);
   return new AssistantError("unknown", error instanceof Error ? error.message : String(error));
 }
 
+/** Run an assistant action with the provider, key and model from the settings. */
 export async function runAssistant(
-  apiKey: string,
+  config: AiConfig,
   data: LetterData,
   request: AssistantRequest,
   signal?: AbortSignal,
 ): Promise<AssistantResult> {
-  if (!apiKey.trim()) {
+  const apiKey = config.apiKey.trim();
+  if (!apiKey) {
     throw new AssistantError("missingKey");
   }
 
   const prompt = buildAssistantPrompt(data, request);
-  // The key belongs to the person using this desktop app and never leaves their machine
-  // except in requests to the Anthropic API, so calling the API from the webview is intended.
-  const client = new Anthropic({ apiKey: apiKey.trim(), dangerouslyAllowBrowser: true });
-
   try {
-    const response = await client.beta.messages.create(
-      {
-        model: ASSISTANT_MODEL,
-        max_tokens: 16000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        output_config: {
-          effort: "medium",
-          format: { type: "json_schema", schema: prompt.schema },
-        },
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: prompt.userMessage }],
-      },
-      { signal },
+    const text = await generateStructured(
+      { ...config, apiKey },
+      { system: SYSTEM_PROMPT, userMessage: prompt.userMessage, schema: prompt.schema },
+      signal,
     );
-
-    if (response.stop_reason === "refusal") {
-      throw new AssistantError("refused", response.stop_details?.explanation ?? undefined);
-    }
-    if (response.stop_reason === "max_tokens") {
-      throw new AssistantError("badResponse", "Response was cut off");
-    }
-
-    const text = response.content
-      .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === "text")
-      .map((block) => block.text)
-      .join("");
     return parseAssistantResult(text, prompt.returnsSubject);
   } catch (error) {
+    if (signal?.aborted) throw error;
     throw toAssistantError(error);
   }
 }

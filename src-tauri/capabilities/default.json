@@ -16,7 +16,11 @@
     "dialog:default",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://photon.komoot.io/*" }]
+      "allow": [
+        { "url": "https://photon.komoot.io/*" },
+        { "url": "https://api.openai.com/*" },
+        { "url": "https://generativelanguage.googleapis.com/*" }
+      ]
     },
     "fs:default",
     "fs:allow-appdata-write-recursive",

@@ -72,14 +72,15 @@ xattr -cr /Applications/AnyLetter.app
 
 ### KI-Assistent (optional)
 
-- Button **„KI-Assistent“** im Brief-Editor, angebunden an Claude (Anthropic)
+- Button **„KI-Assistent“** im Brief-Editor; wahlweise mit **Claude (Anthropic)**, **ChatGPT (OpenAI)** oder **Gemini (Google)**
 - **Entwerfen:** aus Stichpunkten entstehen Betreff und Brieftext (Deutsch oder Englisch)
 - **Umformulieren:** förmlicher, kürzer oder freundlicher
 - **Korrektur lesen:** korrigierter Text plus Liste der Korrekturen
 - **Übersetzen:** Betreff und Inhalt ins Deutsche oder Englische
 - Ergebnis erscheint erst als Vorschau und wird nur auf „Übernehmen“ in den Brief geschrieben
-- Benötigt einen eigenen **Anthropic-API-Schlüssel** (Einstellungen → KI-Assistent); er wird nur lokal gespeichert
-- Briefinhalte werden **nur beim Generieren** an die Anthropic-API gesendet; ohne Schlüssel (und ohne Online-Adresssuche) bleibt die App komplett offline
+- Benötigt einen eigenen **API-Schlüssel** des gewählten Anbieters (Einstellungen → KI-Assistent); je Anbieter wird ein Schlüssel nur lokal gespeichert
+- **Modell wählbar:** Vorgabe je Anbieter, „Modelle laden“ zeigt die für den Schlüssel verfügbaren Modelle, eigene Modell-IDs sind möglich
+- Briefinhalte werden **nur beim Generieren** an den gewählten Anbieter gesendet; ohne Schlüssel (und ohne Online-Adresssuche) bleibt die App komplett offline
 
 ### Lokale Speicherung
 

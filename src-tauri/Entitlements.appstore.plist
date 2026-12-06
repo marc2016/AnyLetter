@@ -5,7 +5,7 @@
     <!-- Required for the Mac App Store. -->
     <key>com.apple.security.app-sandbox</key>
     <true/>
-    <!-- AI assistant (api.anthropic.com) and online address search (photon.komoot.io). -->
+    <!-- AI assistant (Anthropic, OpenAI, Google) and online address search (photon.komoot.io). -->
     <key>com.apple.security.network.client</key>
     <true/>
     <!-- PDF export to a location chosen in the save dialog. -->

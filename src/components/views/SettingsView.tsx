@@ -1,11 +1,24 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Password } from "primereact/password";
 import { Button } from "primereact/button";
 import { InputSwitch } from "primereact/inputswitch";
 import { SelectButton } from "primereact/selectbutton";
+import { Dropdown } from "primereact/dropdown";
 import { LanguageSelector } from "../layout/LanguageSelector";
-import { getAnthropicApiKey, setAnthropicApiKey } from "../../ai/aiSettings";
+import {
+  AI_PROVIDER_NAMES,
+  AI_PROVIDERS,
+  AiProvider,
+  DEFAULT_MODELS,
+  getAiProvider,
+  getApiKey,
+  getModel,
+  setAiProvider,
+  setApiKey as storeApiKey,
+  setModel as storeModel,
+} from "../../ai/aiSettings";
+import { listModels } from "../../ai/providers";
 import { isAddressSearchEnabled, setAddressSearchEnabled } from "../../recipients/addressSearch";
 import { useTheme } from "../../theme/ThemeContext";
 import type { ThemePreference } from "../../theme/theme";
@@ -56,13 +69,57 @@ const THEME_ICONS: Record<ThemePreference, string> = {
 export function SettingsView() {
   const { t } = useTranslation("settings");
   const { preference, setPreference } = useTheme();
-  const [apiKey, setApiKey] = useState(() => getAnthropicApiKey());
+  const [provider, setProvider] = useState<AiProvider>(() => getAiProvider());
+  const [apiKey, setApiKey] = useState(() => getApiKey(getAiProvider()));
+  const [model, setModel] = useState(() => getModel(getAiProvider()));
+  const [models, setModels] = useState<string[]>([]);
+  const [modelsState, setModelsState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
+  const modelsAbort = useRef<AbortController | null>(null);
   const [addressSearch, setAddressSearch] = useState(() => isAddressSearchEnabled());
 
   const handleApiKeyChange = (value: string) => {
     setApiKey(value);
-    setAnthropicApiKey(value);
+    storeApiKey(provider, value);
+    setModels([]);
+    setModelsState("idle");
   };
+
+  const handleProviderChange = (next: AiProvider) => {
+    modelsAbort.current?.abort();
+    setProvider(next);
+    setAiProvider(next);
+    setApiKey(getApiKey(next));
+    setModel(getModel(next));
+    setModels([]);
+    setModelsState("idle");
+  };
+
+  const handleModelChange = (value: string) => {
+    setModel(value);
+    storeModel(provider, value);
+  };
+
+  const loadModels = async () => {
+    modelsAbort.current?.abort();
+    const controller = new AbortController();
+    modelsAbort.current = controller;
+    setModelsState("loading");
+    try {
+      const ids = await listModels(provider, apiKey.trim(), controller.signal);
+      if (controller.signal.aborted) return;
+      setModels(ids);
+      setModelsState("loaded");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.warn("Loading models failed", error);
+      setModelsState("error");
+    }
+  };
+
+  useEffect(() => () => modelsAbort.current?.abort(), []);
+
+  const providerOptions = AI_PROVIDERS.map((value) => ({ value, label: AI_PROVIDER_NAMES[value] }));
+  const modelOptions = [...new Set([model, DEFAULT_MODELS[provider], ...models].filter(Boolean))];
 
   const themeOptions = (["light", "dark", "system"] as const).map((value) => ({
     value,
@@ -114,16 +171,26 @@ export function SettingsView() {
         </SettingsCard>
 
         <SettingsCard title={t("aiSection")}>
+          <SettingsRow label={t("providerLabel")} labelFor="ai-provider" hint={t("providerHint")}>
+            <Dropdown
+              inputId="ai-provider"
+              value={provider}
+              options={providerOptions}
+              onChange={(e) => handleProviderChange(e.value as AiProvider)}
+              className="settings-provider"
+            />
+          </SettingsRow>
           <div className="settings-block">
-            <label htmlFor="anthropic-api-key" className="settings-row-label">
-              {t("apiKeyLabel")}
+            <label htmlFor="ai-api-key" className="settings-row-label">
+              {t("apiKeyLabel", { provider: AI_PROVIDER_NAMES[provider] })}
             </label>
             <div className="flex align-items-center gap-2">
               <Password
-                inputId="anthropic-api-key"
+                key={provider}
+                inputId="ai-api-key"
                 value={apiKey}
                 onChange={(e) => handleApiKeyChange(e.target.value)}
-                placeholder={t("apiKeyPlaceholder")}
+                placeholder={t(`apiKeyPlaceholder.${provider}`)}
                 feedback={false}
                 toggleMask
                 autoComplete="off"
@@ -146,7 +213,44 @@ export function SettingsView() {
                 <i className="pi pi-check" aria-hidden /> {t("apiKeySaved")}
               </span>
             )}
-            <span className="settings-hint">{t("apiKeyHint")}</span>
+            <span className="settings-hint">{t(`apiKeyHint.${provider}`)}</span>
+          </div>
+          <div className="settings-block">
+            <label htmlFor="ai-model" className="settings-row-label">
+              {t("modelLabel")}
+            </label>
+            <div className="flex align-items-center gap-2">
+              <Dropdown
+                inputId="ai-model"
+                value={model}
+                options={modelOptions}
+                onChange={(e) => handleModelChange(String(e.value ?? ""))}
+                editable
+                placeholder={DEFAULT_MODELS[provider]}
+                className="settings-model"
+              />
+              <Button
+                type="button"
+                label={t("modelLoad")}
+                icon="pi pi-refresh"
+                severity="secondary"
+                outlined
+                disabled={!apiKey.trim()}
+                loading={modelsState === "loading"}
+                onClick={() => void loadModels()}
+              />
+            </div>
+            {modelsState === "loaded" && (
+              <span className="settings-saved">
+                <i className="pi pi-check" aria-hidden /> {t("modelsLoaded", { count: models.length })}
+              </span>
+            )}
+            {modelsState === "error" && (
+              <span className="settings-error">
+                <i className="pi pi-exclamation-circle" aria-hidden /> {t("modelsError")}
+              </span>
+            )}
+            <span className="settings-hint">{t("modelHint", { model: DEFAULT_MODELS[provider] })}</span>
           </div>
         </SettingsCard>
       </div>

@@ -122,7 +122,7 @@ describe("API key setting", () => {
       </MemoryRouter>,
     );
 
-    const input = screen.getByLabelText("Anthropic API key");
+    const input = screen.getByLabelText("API key for Anthropic (Claude)");
     fireEvent.change(input, { target: { value: "  sk-ant-123  " } });
     expect(localStorage.getItem(ANTHROPIC_API_KEY_STORAGE_KEY)).toBe("sk-ant-123");
 

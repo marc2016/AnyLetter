@@ -27,7 +27,7 @@
   "emptyContent": "The letter has no body yet. Use “Draft” first or write some text.",
   "formattingNote": "Note: formatting such as bold or lists is lost when applying.",
   "generate": "Generate",
-  "generating": "Claude is writing …",
+  "generating": "{{provider}} is writing …",
   "cancel": "Cancel",
   "apply": "Apply",
   "discard": "Discard",
@@ -37,16 +37,17 @@
   "resultChanges": "Corrections",
   "noChanges": "No corrections needed.",
   "missingKeyTitle": "No API key set",
-  "missingKeyText": "The AI assistant needs your own Anthropic API key. You can enter it in the settings.",
+  "missingKeyText": "The AI assistant needs your own API key for {{provider}}. You can enter it in the settings or choose a different provider there.",
   "openSettings": "Open settings",
-  "privacyNote": "Generating sends the contents of this letter to Anthropic (Claude).",
+  "privacyNote": "When generating, the contents of this letter are sent to {{provider}} (model {{model}}).",
   "errors": {
     "missingKey": "No API key is set.",
     "invalidKey": "The API key was rejected. Please check it in the settings.",
     "rateLimited": "Too many requests. Please wait a moment and try again.",
-    "network": "Anthropic cannot be reached. Please check your internet connection.",
-    "refused": "Claude declined this request.",
+    "network": "{{provider}} cannot be reached. Please check your internet connection.",
+    "refused": "{{provider}} declined this request.",
     "badResponse": "The response could not be processed. Please try again.",
-    "unknown": "Something went wrong while generating."
+    "unknown": "Something went wrong while generating.",
+    "modelNotFound": "The model \"{{model}}\" does not exist at {{provider}} or is not available for your key. Choose a different model in the settings."
   }
 }

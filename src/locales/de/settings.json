@@ -3,9 +3,17 @@
   "languageLabel": "Sprache",
   "openSettings": "Einstellungen",
   "aiSection": "KI-Assistent",
-  "apiKeyLabel": "Anthropic-API-Schlüssel",
-  "apiKeyPlaceholder": "sk-ant-…",
-  "apiKeyHint": "Den Schlüssel erstellst du in der Claude Console (platform.claude.com). Er wird nur auf diesem Gerät gespeichert. Inhalte werden nur an Anthropic gesendet, wenn du den Assistenten benutzt.",
+  "apiKeyLabel": "API-Schlüssel für {{provider}}",
+  "apiKeyPlaceholder": {
+    "anthropic": "sk-ant-…",
+    "openai": "sk-…",
+    "google": "AIza…"
+  },
+  "apiKeyHint": {
+    "anthropic": "Den Schlüssel erstellst du in der Claude Console (platform.claude.com). Er wird nur auf diesem Gerät gespeichert. Inhalte werden nur an Anthropic gesendet, wenn du den Assistenten benutzt.",
+    "openai": "Den Schlüssel erstellst du auf platform.openai.com unter „API keys“ (ein ChatGPT-Abo allein reicht nicht). Er wird nur auf diesem Gerät gespeichert. Inhalte werden nur an OpenAI gesendet, wenn du den Assistenten benutzt.",
+    "google": "Den Schlüssel erstellst du in Google AI Studio (aistudio.google.com). Er wird nur auf diesem Gerät gespeichert. Inhalte werden nur an Google gesendet, wenn du den Assistenten benutzt."
+  },
   "apiKeySaved": "Gespeichert",
   "apiKeyRemove": "Entfernen",
   "addressSearchLabel": "Online-Adresssuche beim Empfänger",
@@ -19,5 +27,13 @@
     "dark": "Dunkel",
     "system": "System"
   },
-  "addressSection": "Adresssuche"
+  "addressSection": "Adresssuche",
+  "providerLabel": "Anbieter",
+  "providerHint": "Welcher KI-Dienst den Assistenten antreibt. Für jeden Anbieter wird ein eigener Schlüssel gespeichert.",
+  "modelLabel": "Modell",
+  "modelLoad": "Modelle laden",
+  "modelsLoaded_one": "{{count}} Modell gefunden",
+  "modelsLoaded_other": "{{count}} Modelle gefunden",
+  "modelsError": "Die Modelle konnten nicht geladen werden. Prüfe den Schlüssel und die Internetverbindung.",
+  "modelHint": "Vorgabe: {{model}}. Mit „Modelle laden“ siehst du, welche Modelle dein Schlüssel nutzen kann; du kannst auch eine Modell-ID eintippen."
 }

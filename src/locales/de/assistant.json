@@ -27,7 +27,7 @@
   "emptyContent": "Der Brief hat noch keinen Inhalt. Nutze zuerst „Entwerfen“ oder schreibe einen Text.",
   "formattingNote": "Hinweis: Formatierungen wie Fett oder Listen gehen beim Übernehmen verloren.",
   "generate": "Generieren",
-  "generating": "Claude schreibt …",
+  "generating": "{{provider}} schreibt …",
   "cancel": "Abbrechen",
   "apply": "Übernehmen",
   "discard": "Verwerfen",
@@ -37,16 +37,17 @@
   "resultChanges": "Korrekturen",
   "noChanges": "Keine Korrekturen nötig.",
   "missingKeyTitle": "Kein API-Schlüssel hinterlegt",
-  "missingKeyText": "Für den KI-Assistenten brauchst du einen eigenen Anthropic-API-Schlüssel. Du kannst ihn in den Einstellungen eintragen.",
+  "missingKeyText": "Für den KI-Assistenten brauchst du einen eigenen API-Schlüssel für {{provider}}. Du kannst ihn in den Einstellungen eintragen oder dort einen anderen Anbieter wählen.",
   "openSettings": "Zu den Einstellungen",
-  "privacyNote": "Beim Generieren werden die Inhalte dieses Briefs an Anthropic (Claude) gesendet.",
+  "privacyNote": "Beim Generieren werden die Inhalte dieses Briefs an {{provider}} gesendet (Modell {{model}}).",
   "errors": {
     "missingKey": "Es ist kein API-Schlüssel hinterlegt.",
     "invalidKey": "Der API-Schlüssel wurde abgelehnt. Bitte prüfe ihn in den Einstellungen.",
     "rateLimited": "Zu viele Anfragen. Bitte warte kurz und versuche es erneut.",
-    "network": "Anthropic ist nicht erreichbar. Bitte prüfe deine Internetverbindung.",
-    "refused": "Claude hat diese Anfrage abgelehnt.",
+    "network": "{{provider}} ist nicht erreichbar. Bitte prüfe deine Internetverbindung.",
+    "refused": "{{provider}} hat diese Anfrage abgelehnt.",
     "badResponse": "Die Antwort konnte nicht verarbeitet werden. Bitte versuche es erneut.",
-    "unknown": "Beim Generieren ist ein Fehler aufgetreten."
+    "unknown": "Beim Generieren ist ein Fehler aufgetreten.",
+    "modelNotFound": "Das Modell „{{model}}“ gibt es bei {{provider}} nicht oder es ist für deinen Schlüssel nicht freigeschaltet. Wähle in den Einstellungen ein anderes Modell."
   }
 }

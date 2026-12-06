@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  ASSISTANT_MODEL,
   AssistantError,
   buildAssistantPrompt,
   paragraphsToQuillHtml,
@@ -8,6 +7,10 @@ import {
   runAssistant,
 } from "./letterAssistant";
 import { LetterData } from "../models/letterData";
+import { AiConfig, DEFAULT_MODELS } from "./aiSettings";
+
+const ASSISTANT_MODEL = DEFAULT_MODELS.anthropic;
+const anthropic = (apiKey: string): AiConfig => ({ provider: "anthropic", apiKey, model: ASSISTANT_MODEL });
 
 const letter: LetterData = {
   sender: "Erika Muster\nHauptstraße 5\n12345 Berlin",
@@ -102,7 +105,7 @@ describe("paragraphsToQuillHtml", () => {
 
 describe("runAssistant", () => {
   it("fails fast without an API key", async () => {
-    await expect(runAssistant("  ", letter, { action: "proofread" })).rejects.toMatchObject({
+    await expect(runAssistant(anthropic("  "), letter, { action: "proofread" })).rejects.toMatchObject({
       code: "missingKey",
     });
   });
@@ -113,7 +116,7 @@ describe("runAssistant", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await runAssistant("sk-ant-test", letter, { action: "draft", notes: "kündigen", language: "de" });
+    const result = await runAssistant(anthropic("sk-ant-test"), letter, { action: "draft", notes: "kündigen", language: "de" });
 
     expect(result.subject).toBe("Kündigung meiner Mitgliedschaft");
     expect(result.paragraphs).toHaveLength(2);
@@ -140,7 +143,7 @@ describe("runAssistant", () => {
         }),
       ),
     );
-    await expect(runAssistant("sk-ant-test", letter, { action: "proofread" })).rejects.toMatchObject({
+    await expect(runAssistant(anthropic("sk-ant-test"), letter, { action: "proofread" })).rejects.toMatchObject({
       code: "refused",
     });
   });
@@ -155,8 +158,103 @@ describe("runAssistant", () => {
         ),
       ),
     );
-    await expect(runAssistant("sk-ant-wrong", letter, { action: "proofread" })).rejects.toMatchObject({
+    await expect(runAssistant(anthropic("sk-ant-wrong"), letter, { action: "proofread" })).rejects.toMatchObject({
       code: "invalidKey",
     });
+  });
+});
+
+describe("runAssistant with OpenAI", () => {
+  const openai: AiConfig = { provider: "openai", apiKey: "sk-test", model: "gpt-test" };
+
+  it("calls Chat Completions with a strict JSON schema", async () => {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
+      jsonResponse({
+        choices: [
+          {
+            finish_reason: "stop",
+            message: { content: JSON.stringify({ paragraphs: ["Hallo,", "Text."], changes: [] }), refusal: null },
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await runAssistant(openai, letter, { action: "proofread" });
+    expect(result).toEqual({ paragraphs: ["Hallo,", "Text."], changes: [] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("https://api.openai.com/v1/chat/completions");
+    expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer sk-test");
+    const body = JSON.parse(String(init?.body));
+    expect(body.model).toBe("gpt-test");
+    expect(body.messages[0].role).toBe("system");
+    expect(body.response_format.type).toBe("json_schema");
+    expect(body.response_format.json_schema.strict).toBe(true);
+  });
+
+  it("maps a refusal, a 401 and an unknown model", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ choices: [{ finish_reason: "stop", message: { content: null, refusal: "no" } }] })),
+    );
+    await expect(runAssistant(openai, letter, { action: "proofread" })).rejects.toMatchObject({ code: "refused" });
+
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ error: { message: "Incorrect API key" } }, 401)));
+    await expect(runAssistant(openai, letter, { action: "proofread" })).rejects.toMatchObject({ code: "invalidKey" });
+
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ error: { message: "model not found" } }, 404)));
+    await expect(runAssistant(openai, letter, { action: "proofread" })).rejects.toMatchObject({
+      code: "modelNotFound",
+    });
+  });
+});
+
+describe("runAssistant with Google", () => {
+  const google: AiConfig = { provider: "google", apiKey: "AIza-test", model: "gemini-test" };
+
+  it("calls generateContent with a JSON schema and skips thought parts", async () => {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
+      jsonResponse({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: {
+              parts: [
+                { text: "thinking…", thought: true },
+                { text: JSON.stringify({ subject: "Betreff", paragraphs: ["Hallo,"] }) },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await runAssistant(google, letter, { action: "translate", targetLanguage: "en" });
+    expect(result).toEqual({ subject: "Betreff", paragraphs: ["Hallo,"] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent",
+    );
+    expect((init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("AIza-test");
+    const body = JSON.parse(String(init?.body));
+    expect(body.systemInstruction.parts[0].text).toContain("AnyLetter");
+    expect(body.generationConfig.responseMimeType).toBe("application/json");
+    expect(body.generationConfig.responseJsonSchema.required).toContain("subject");
+  });
+
+  it("maps an invalid key (400) and a safety block", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({ error: { code: 400, message: "API key not valid. Please pass a valid API key." } }, 400),
+      ),
+    );
+    await expect(runAssistant(google, letter, { action: "proofread" })).rejects.toMatchObject({ code: "invalidKey" });
+
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ candidates: [{ finishReason: "SAFETY" }] })));
+    await expect(runAssistant(google, letter, { action: "proofread" })).rejects.toMatchObject({ code: "refused" });
   });
 });
