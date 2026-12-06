@@ -177,7 +177,7 @@ Ein Release entsteht vollautomatisch aus einem Versions-Tag:
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-1. Der Tag muss die Form `vMAJOR.MINOR.PATCH` haben (z. B. `v0.2.0`); andere Tags brechen mit einer Fehlermeldung ab
+1. Der Tag muss auf einem Commit von `main` liegen und die Form `vMAJOR.MINOR.PATCH` haben (z. B. `v0.2.0`); andere Tags brechen mit einer Fehlermeldung ab
 2. Die Version wird **aus dem Tag übernommen** (`package.json`, `tauri.conf.json`, `Cargo.toml` werden im Build gesetzt; im Repository muss nichts angepasst werden)
 3. Der Workflow legt einen Release-Entwurf an, lädt alle Installer hoch und **veröffentlicht das Release**, sobald alle Builds erfolgreich sind, mit automatisch erzeugter Änderungsliste seit dem vorigen Tag
 4. Schlägt ein Build fehl, bleibt das Release ein Entwurf und kann auf GitHub gelöscht werden

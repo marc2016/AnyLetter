@@ -1,6 +1,6 @@
 name: Build desktop apps
 
-# Push a version tag to release:   git tag v0.2.0 && git push origin v0.2.0
+# Push a version tag on main to release:   git tag v0.2.0 && git push origin v0.2.0
 # The version is taken from the tag (no need to edit the version files), the
 # Windows and macOS installers are built and attached to a GitHub release, and
 # the release is published with generated release notes once all builds pass.
@@ -38,6 +38,17 @@ jobs:
           # Windows installers (MSI) only accept plain numeric versions.
           if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tag $RELEASE_TAG is not of the form vMAJOR.MINOR.PATCH (e.g. v0.2.0)"
+            exit 1
+          fi
+
+      # Only release commits that are on main.
+      - name: Check commit is on main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
+            echo "::error::$RELEASE_TAG points to a commit that is not on main"
             exit 1
           fi
 
