@@ -104,6 +104,7 @@ xattr -cr /Applications/AnyLetter.app
 
 - Desktop-Shell mit Titelleiste (Marke, Breadcrumb, Einstellungen)
 - **Hell, Dunkel oder System** (folgt der Einstellung des Betriebssystems)
+- **Schreibtisch** hinter der Vorschau wählbar: Eiche, Nussbaum, Filz, Leinen, Schiefer, Marmor oder neutral
 - Übersicht als **Kacheln mit Mini-Vorschau** oder als **Liste**
 - Editor mit gruppierten Feldern, Speicherstatus und Vorschau mit Zoom
 - **Deutsch** und **Englisch** (UI, Kalender, Datumsformat, PDF-Texte)
@@ -222,7 +223,7 @@ Pro Upload: Workflow starten (die Build-Nummer muss bei erneutem Upload derselbe
 
 Die Bundle-ID ist `dev.lammers.anyletter` (bis 0.1.0: `com.marclammers.tauri-app`). Beim ersten Start nach der Umstellung kopiert die App vorhandene Entwürfe und Ordner aus dem alten Datenverzeichnis; das alte Verzeichnis bleibt unverändert. In der Sandbox-Version aus dem App Store ist das alte Verzeichnis nicht erreichbar.
 
-Der Anthropic-API-Schlüssel, die Sprachwahl, das Erscheinungsbild, die Ansicht der Übersicht und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
+Die API-Schlüssel und das gewählte KI-Modell, die Sprachwahl, das Erscheinungsbild und der Schreibtisch, die Ansicht der Übersicht und der Schalter für die Online-Adresssuche liegen im lokalen Speicher der App-Webview.
 
 Entwürfe und Ordner werden im **App-Datenverzeichnis** des Betriebssystems abgelegt (Tauri `AppData`, Unterordner `drafts`). Jede Entwurfs- oder Ordner-Datei ist ein JSON-Dokument mit Metadaten (`id`, `parentId`, `createdAt`, `updatedAt`) und den Brief-Feldern.
 

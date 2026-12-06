@@ -21,6 +21,13 @@ import {
 import { listModels } from "../../ai/providers";
 import { isAddressSearchEnabled, setAddressSearchEnabled } from "../../recipients/addressSearch";
 import { useTheme } from "../../theme/ThemeContext";
+import {
+  DESK_BACKGROUNDS,
+  DESK_TEXTURES,
+  DeskBackground,
+  getDeskBackground,
+  setDeskBackground,
+} from "../../theme/deskBackground";
 import type { ThemePreference } from "../../theme/theme";
 
 function SettingsCard({ title, children }: { title: string; children: ReactNode }) {
@@ -76,6 +83,12 @@ export function SettingsView() {
   const [modelsState, setModelsState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
   const modelsAbort = useRef<AbortController | null>(null);
   const [addressSearch, setAddressSearch] = useState(() => isAddressSearchEnabled());
+  const [desk, setDesk] = useState<DeskBackground>(() => getDeskBackground());
+
+  const handleDeskChange = (value: DeskBackground) => {
+    setDesk(value);
+    setDeskBackground(value);
+  };
 
   const handleApiKeyChange = (value: string) => {
     setApiKey(value);
@@ -154,6 +167,37 @@ export function SettingsView() {
               onChange={(e) => e.value && setPreference(e.value)}
             />
           </SettingsRow>
+          <div className="settings-block">
+            <span className="settings-row-label" id="desk-background-label">
+              {t("deskLabel")}
+            </span>
+            <span className="settings-hint">{t("deskHint")}</span>
+            <div className="desk-picker" role="radiogroup" aria-labelledby="desk-background-label">
+              {DESK_BACKGROUNDS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={desk === value}
+                  className={`desk-option${desk === value ? " desk-option--active" : ""}`}
+                  onClick={() => handleDeskChange(value)}
+                >
+                  <span
+                    className={`desk-swatch${value === "neutral" ? " desk-swatch--neutral" : ""}`}
+                    style={
+                      value === "neutral"
+                        ? undefined
+                        : { backgroundImage: `url(${DESK_TEXTURES[value].swatch})` }
+                    }
+                    aria-hidden
+                  >
+                    {desk === value && <i className="pi pi-check" />}
+                  </span>
+                  <span className="desk-option-label">{t(`desk.${value}`)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </SettingsCard>
 
         <SettingsCard title={t("addressSection")}>

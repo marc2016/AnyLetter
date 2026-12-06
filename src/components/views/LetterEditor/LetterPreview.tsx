@@ -11,6 +11,7 @@ import { Toast } from "primereact/toast";
 import { LetterData } from "../../../models/letterData";
 import { formatAppDate } from "../../../utils/formatAppDate";
 import { exportLetterPdf } from "../../../utils/exportLetterPdf";
+import { deskBackgroundStyle, getDeskBackground } from "../../../theme/deskBackground";
 import {
   DIN_LAYOUT,
   FOLD_MARKS_MM,
@@ -80,6 +81,8 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
   const fitScale = useFitToContainerScale(containerRef, pageMeasureRef);
   // null = fit the page into the panel; otherwise a fixed zoom (1 = real size).
   const [zoom, setZoom] = useState<number | null>(null);
+  // Read once per editor visit; the setting is changed on the settings page.
+  const [desk] = useState(() => getDeskBackground());
   const pageScale = zoom ?? fitScale;
   const zoomPercent = Math.round(pageScale * 100);
   const zoomBy = (direction: 1 | -1) => {
@@ -163,7 +166,11 @@ export function LetterPreview({ data, focusedField }: LetterPreviewProps) {
           />
         </div>
       </div>
-      <div ref={containerRef} className="letter-preview-canvas">
+      <div
+        ref={containerRef}
+        className={`letter-preview-canvas letter-preview-canvas--${desk}`}
+        style={deskBackgroundStyle(desk)}
+      >
         <div
           ref={pageMeasureRef}
           aria-hidden

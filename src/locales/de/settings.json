@@ -35,5 +35,16 @@
   "modelsLoaded_one": "{{count}} Modell gefunden",
   "modelsLoaded_other": "{{count}} Modelle gefunden",
   "modelsError": "Die Modelle konnten nicht geladen werden. Prüfe den Schlüssel und die Internetverbindung.",
-  "modelHint": "Vorgabe: {{model}}. Mit „Modelle laden“ siehst du, welche Modelle dein Schlüssel nutzen kann; du kannst auch eine Modell-ID eintippen."
+  "modelHint": "Vorgabe: {{model}}. Mit „Modelle laden“ siehst du, welche Modelle dein Schlüssel nutzen kann; du kannst auch eine Modell-ID eintippen.",
+  "deskLabel": "Schreibtisch",
+  "deskHint": "Oberfläche hinter der Briefseite in der Vorschau.",
+  "desk": {
+    "neutral": "Neutral",
+    "oak": "Eiche",
+    "walnut": "Nussbaum",
+    "felt": "Filz",
+    "linen": "Leinen",
+    "slate": "Schiefer",
+    "marble": "Marmor"
+  }
 }

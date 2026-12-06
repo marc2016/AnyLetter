@@ -35,5 +35,16 @@
   "modelsLoaded_one": "{{count}} model found",
   "modelsLoaded_other": "{{count}} models found",
   "modelsError": "The models could not be loaded. Check the key and your internet connection.",
-  "modelHint": "Default: {{model}}. “Load models” shows which models your key can use; you can also type a model ID."
+  "modelHint": "Default: {{model}}. “Load models” shows which models your key can use; you can also type a model ID.",
+  "deskLabel": "Desk",
+  "deskHint": "Surface behind the letter page in the preview.",
+  "desk": {
+    "neutral": "Neutral",
+    "oak": "Oak",
+    "walnut": "Walnut",
+    "felt": "Felt",
+    "linen": "Linen",
+    "slate": "Slate",
+    "marble": "Marble"
+  }
 }

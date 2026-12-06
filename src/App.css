@@ -1044,6 +1044,11 @@ html, body, #root {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
+/* Textured desks: a stronger page shadow so the sheet lifts off the surface. */
+.letter-preview-canvas:not(.letter-preview-canvas--neutral) .letter-preview-page {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
 /* ---------- Settings ---------- */
 .settings-page {
   display: flex;
@@ -1140,6 +1145,81 @@ html, body, #root {
 .settings-error {
   font-size: 0.8125rem;
   color: var(--red-500);
+}
+
+.desk-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.desk-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--app-muted);
+}
+
+.desk-swatch {
+  width: 4.25rem;
+  height: 3rem;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: box-shadow 0.15s ease;
+}
+
+.desk-swatch--neutral {
+  background: var(--app-preview-bg);
+  color: var(--app-accent);
+}
+
+.desk-swatch .pi {
+  font-size: 0.9rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.desk-swatch--neutral .pi {
+  background: none;
+}
+
+.desk-option:hover .desk-swatch {
+  box-shadow: 0 0 0 2px var(--app-border);
+}
+
+.desk-option--active .desk-swatch {
+  box-shadow: 0 0 0 2px var(--app-accent);
+}
+
+.desk-option:focus-visible {
+  outline: none;
+}
+
+.desk-option:focus-visible .desk-swatch {
+  box-shadow: 0 0 0 2px var(--app-surface), 0 0 0 4px var(--app-accent);
+}
+
+.desk-option-label {
+  font-size: 0.8125rem;
+}
+
+.desk-option--active .desk-option-label {
+  color: var(--app-text);
+  font-weight: 500;
 }
 
 .settings-provider {
