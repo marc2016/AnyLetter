@@ -182,7 +182,9 @@ git tag v0.2.0 && git push origin v0.2.0
 3. Der Workflow legt einen Release-Entwurf an, lädt alle Installer hoch und **veröffentlicht das Release**, sobald alle Builds erfolgreich sind, mit automatisch erzeugter Änderungsliste seit dem vorigen Tag
 4. Schlägt ein Build fehl, bleibt das Release ein Entwurf und kann auf GitHub gelöscht werden
 
-Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Windows-Installer sind nicht signiert.
+Alternativ im Actions-Tab „Build desktop apps“ → „Run workflow“ eine Version eintragen (z. B. `0.2.0`, ohne `v`): Der Workflow legt dann den Tag `v0.2.0` auf dem gewählten Branch an und veröffentlicht das Release genauso.
+
+Ein manueller Start ohne Version baut nur und stellt die Installer als Workflow-Artefakte bereit, ohne Release. Die Windows-Installer sind nicht signiert.
 
 ### macOS signieren und notarisieren (optional)
 

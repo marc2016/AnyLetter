@@ -4,17 +4,28 @@ name: Build desktop apps
 # The version is taken from the tag (no need to edit the version files), the
 # Windows and macOS installers are built and attached to a GitHub release, and
 # the release is published with generated release notes once all builds pass.
-# Run manually from the Actions tab to build without creating a release; the
-# installers are then available as workflow artifacts.
+# Alternatively start it from the Actions tab ("Run workflow") with a version
+# such as 0.2.0: the tag v0.2.0 is then created on the selected branch.
+# Without a version, a manual run only builds; the installers are then
+# available as workflow artifacts.
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 0.2.0 (empty: build only, no release)"
+        required: false
+        default: ""
+
+env:
+  # The release tag: the pushed tag, or "v" + the version entered for a manual run.
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || (inputs.version != '' && format('v{0}', inputs.version)) || '' }}
 
 jobs:
   create-release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -25,10 +36,21 @@ jobs:
         shell: bash
         run: |
           # Windows installers (MSI) only accept plain numeric versions.
-          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME is not of the form vMAJOR.MINOR.PATCH (e.g. v0.2.0)"
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $RELEASE_TAG is not of the form vMAJOR.MINOR.PATCH (e.g. v0.2.0)"
             exit 1
           fi
+
+      # For a manual run with a version, create the tag on the built commit.
+      - name: Create tag
+        if: github.ref_type != 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$RELEASE_TAG" \
+            -f sha="$GITHUB_SHA" > /dev/null \
+            || { echo "::error::Could not create tag $RELEASE_TAG (does it already exist?)"; exit 1; }
 
       # One draft release up front, so the parallel builds upload into the same release.
       - name: Create draft release
@@ -44,8 +66,8 @@ jobs:
             Die Windows-Installer sind nicht signiert: SmartScreen-Hinweis über „Weitere Informationen → Trotzdem ausführen“ bestätigen. macOS (ohne Apple-Zertifikat nur ad hoc signiert): App einmal öffnen, dann unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
         run: |
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
-            -f tag_name="$GITHUB_REF_NAME" \
-            -f name="AnyLetter $GITHUB_REF_NAME" \
+            -f tag_name="$RELEASE_TAG" \
+            -f name="AnyLetter $RELEASE_TAG" \
             -f body="$BODY" \
             -F draft=true \
             --jq .id)
@@ -73,12 +95,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Use version from tag
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.version != ''
         shell: bash
         run: |
           node -e '
             const fs = require("fs");
-            const version = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            const version = process.env.RELEASE_TAG.replace(/^v/, "");
             for (const file of ["package.json", "src-tauri/tauri.conf.json"]) {
               const json = JSON.parse(fs.readFileSync(file, "utf8"));
               json.version = version;
@@ -157,7 +179,7 @@ jobs:
         with:
           # Tag builds upload into the draft release created above.
           releaseId: ${{ needs.create-release.outputs.release_id }}
-          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
+          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' && inputs.version == '' }}
           args: ${{ matrix.args }}
 
       # macOS 26 shows the icon in a grey frame unless the app has an Assets.car
@@ -174,7 +196,7 @@ jobs:
 
   publish-release:
     needs: [create-release, build]
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -187,10 +209,10 @@ jobs:
           # Previous version tag, for the "what changed" list.
           previous=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name' \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
-            | { cat; echo "$GITHUB_REF_NAME"; } | sort -V -u \
-            | grep -B1 -x "$GITHUB_REF_NAME" | grep -vx "$GITHUB_REF_NAME" || true)
+            | { cat; echo "$RELEASE_TAG"; } | sort -V -u \
+            | grep -B1 -x "$RELEASE_TAG" | grep -vx "$RELEASE_TAG" || true)
           notes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
-            -f tag_name="$GITHUB_REF_NAME" \
+            -f tag_name="$RELEASE_TAG" \
             ${previous:+-f previous_tag_name="$previous"} \
             --jq .body)
           body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq .body)
@@ -198,4 +220,4 @@ jobs:
             -f body="$body"$'\n\n'"$notes" \
             -F draft=false \
             -F make_latest=true > /dev/null
-          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
