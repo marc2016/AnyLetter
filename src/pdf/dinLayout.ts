@@ -99,6 +99,15 @@ export const DIN_LAYOUT = {
     fontSize: 9.5,
     lineHeight: 1.6,
   },
+  /** Continuation pages (DIN 5008): no letterhead, the body starts near the top. */
+  continuationContent: {
+    top: 25,
+    left: pctLeft(12),
+    width: pctWidth(76),
+    height: PAGE_MM.height - 25 - pctBottom(12),
+  },
+  /** Space kept free below the body on every page (page number and footer). */
+  contentBottom: pctBottom(12),
   pageNumber: {
     bottom: pctBottom(6.5),
     left: pctLeft(12),

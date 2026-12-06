@@ -54,6 +54,7 @@ xattr -cr /Applications/AnyLetter.app
 ### Brief-Editor
 
 - Geteilte Ansicht: Formular links, **DIN-A4-Vorschau** rechts, eingepasst oder mit Zoom (50–200 %)
+- **Mehrseitige Briefe:** langer Text läuft auf Folgeseiten weiter (nach DIN 5008 ohne Briefkopf, Seitenzahl und Fußzeile auf jeder Seite), in Vorschau und PDF
 - Felder in drei Abschnitten: **Adressen** (Empfänger, Absender), **Briefkopf** (Datum; Vermerkzone, Infoblock und Fußzeile bei Bedarf), **Inhalt** (Betreff, Rich Text mit Wortzahl)
 - **Speicherstatus** im Kopf: „Wird gespeichert …“, „Gespeichert“ oder „Speichern fehlgeschlagen“
 - **Live-Aktualisierung** der Vorschau beim Tippen

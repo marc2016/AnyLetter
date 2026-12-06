@@ -22,16 +22,14 @@ interface DeskTexture {
   swatch: string;
   /** Average colour, shown while the image loads. */
   color: string;
-  /** Tile instead of cover; for textures without a fixed scale. */
-  tile?: boolean;
 }
 
 export const DESK_TEXTURES: Record<Exclude<DeskBackground, "neutral">, DeskTexture> = {
   oak: { image: oak, swatch: oakSwatch, color: "#8a5f3a" },
   walnut: { image: walnut, swatch: walnutSwatch, color: "#4a3326" },
-  felt: { image: felt, swatch: feltSwatch, color: "#22463a", tile: true },
-  linen: { image: linen, swatch: linenSwatch, color: "#d6ccb8", tile: true },
-  slate: { image: slate, swatch: slateSwatch, color: "#3c4146", tile: true },
+  felt: { image: felt, swatch: feltSwatch, color: "#22463a" },
+  linen: { image: linen, swatch: linenSwatch, color: "#d6ccb8" },
+  slate: { image: slate, swatch: slateSwatch, color: "#3c4146" },
   marble: { image: marble, swatch: marbleSwatch, color: "#ecebe8" },
 };
 
@@ -65,8 +63,8 @@ export function deskBackgroundStyle(value: DeskBackground): Record<string, strin
   return {
     backgroundColor: texture.color,
     backgroundImage: `url(${texture.image})`,
-    backgroundSize: texture.tile ? "960px auto" : "cover",
+    backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundRepeat: texture.tile ? "repeat" : "no-repeat",
+    backgroundRepeat: "no-repeat",
   };
 }

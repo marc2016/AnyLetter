@@ -21,5 +21,7 @@
   "zoom": "Zoom",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
-  "zoomFit": "Fit to window"
+  "zoomFit": "Fit to window",
+  "pageCount_one": "{{count}} page",
+  "pageCount_other": "{{count}} pages"
 }

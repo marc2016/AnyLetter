@@ -1,13 +1,21 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { LetterData } from "../models/letterData";
-import { DIN_LAYOUT, PDF_COLORS } from "./dinLayout";
+import { DIN_LAYOUT, PAGE_MM, PDF_COLORS } from "./dinLayout";
 import { quillParagraphsToPdf } from "./quillHtmlToPdf";
 
+const RIGHT_MARGIN = PAGE_MM.width - DIN_LAYOUT.content.left - DIN_LAYOUT.content.width;
+
 const styles = StyleSheet.create({
+  // The page padding is the body area of a continuation page; the body flows from page
+  // to page. On the first page it is pushed down below the letterhead (see content).
   page: {
     fontFamily: "Helvetica",
     color: PDF_COLORS.text,
     backgroundColor: "#ffffff",
+    paddingTop: `${DIN_LAYOUT.continuationContent.top}mm`,
+    paddingBottom: `${DIN_LAYOUT.contentBottom}mm`,
+    paddingLeft: `${DIN_LAYOUT.content.left}mm`,
+    paddingRight: `${RIGHT_MARGIN}mm`,
   },
   sender: {
     fontSize: DIN_LAYOUT.sender.fontSize,
@@ -161,7 +169,14 @@ export function LetterPdfDocument({
         ) : null}
 
         {contentNode ? (
-          <View style={{ ...absBox(DIN_LAYOUT.content), ...styles.content }}>{contentNode}</View>
+          <View
+            style={{
+              ...styles.content,
+              marginTop: mm(DIN_LAYOUT.content.top - DIN_LAYOUT.continuationContent.top),
+            }}
+          >
+            {contentNode}
+          </View>
         ) : null}
 
         <Text
@@ -173,7 +188,9 @@ export function LetterPdfDocument({
         />
 
         {data.footer.trim() ? (
-          <Text style={{ ...absBox(DIN_LAYOUT.footer), ...styles.footer }}>{data.footer}</Text>
+          <Text fixed style={{ ...absBox(DIN_LAYOUT.footer), ...styles.footer }}>
+            {data.footer}
+          </Text>
         ) : null}
       </Page>
     </Document>

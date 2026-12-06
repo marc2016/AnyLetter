@@ -12,9 +12,9 @@ A letter currently has a single page: the body sits in a fixed box on page 1. Lo
 
 ### Modified Capabilities
 
-- `letter-editor-view`: multi-page preview.
-- `letter-editor` / PDF export: page flow and continuation pages.
+- `letter-editor-view`: multi-page preview and PDF export, page numbering on every page.
 
 ## Impact
 
-- `src/pdf/dinLayout.ts`, `src/pdf/LetterPdfDocument.tsx`, `LetterPreview.tsx`, `App.css`, `preview` locales
+- New `src/pdf/pagination.ts` (line-based page breaks); `src/pdf/dinLayout.ts` (continuation-page layout), `src/pdf/LetterPdfDocument.tsx` (body flows across pages, footer on every page), `LetterPreview.tsx` (measures lines in a hidden copy and renders one page per slice), `App.css`, `preview` locales
+- The preview and the PDF use different text engines; page breaks can differ in rare cases
