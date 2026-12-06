@@ -41,7 +41,13 @@ AnyLetter ist eine Desktop-App für formelle Briefe nach **DIN 5008 (Form B)**. 
 
 ## Download
 
-Installationspakete für **macOS** (Apple Silicon und Intel, `.dmg`) und **Windows** (`.msi`, `.exe`) baut GitHub Actions bei jedem Versions-Tag (`v*`) und legt sie als Release unter [Releases](https://github.com/marc2016/AnyLetter/releases) ab (siehe [Release über GitHub Actions](#release-über-github-actions)). Solange die macOS-Builds nicht signiert sind, erlaubst du den ersten Start unter Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
+Installationspakete für **macOS** (Apple Silicon und Intel, `.dmg`) und **Windows** (`.msi`, `.exe`) baut GitHub Actions bei jedem Versions-Tag (`v*`) und legt sie als Release unter [Releases](https://github.com/marc2016/AnyLetter/releases) ab (siehe [Release über GitHub Actions](#release-über-github-actions)). Solange kein Apple-Zertifikat hinterlegt ist, sind die macOS-Builds nur ad hoc signiert. Beim ersten Start meldet macOS dann, dass der Entwickler nicht überprüft werden kann: App einmal öffnen, dann unter Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“ bestätigen.
+
+Meldet macOS bei einem älteren Build „AnyLetter ist beschädigt und kann nicht geöffnet werden“, entfernt dieser Befehl die Download-Markierung:
+
+```bash
+xattr -cr /Applications/AnyLetter.app
+```
 
 ## Funktionen
 
@@ -172,7 +178,7 @@ Ein manueller Start im Actions-Tab („Run workflow“) baut nur und stellt die 
 
 ### macOS signieren und notarisieren (optional)
 
-Ohne die folgenden Repository-Secrets (*Settings → Secrets and variables → Actions*) bleiben die macOS-Builds unsigniert. Voraussetzung ist eine Mitgliedschaft im [Apple Developer Program](https://developer.apple.com/programs/).
+Ohne die folgenden Repository-Secrets (*Settings → Secrets and variables → Actions*) sind die macOS-Builds nur ad hoc signiert (siehe [Download](#download)). Voraussetzung ist eine Mitgliedschaft im [Apple Developer Program](https://developer.apple.com/programs/).
 
 | Secret | Inhalt |
 |--------|--------|

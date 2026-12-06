@@ -62,7 +62,7 @@ jobs:
         run: npm ci
 
       # Signing and notarization are optional: without these secrets the
-      # macOS builds stay unsigned. See README ("macOS signieren").
+      # macOS builds are only signed ad hoc. See README ("macOS signieren").
       - name: Enable macOS signing (if configured)
         if: runner.os == 'macOS'
         shell: bash
@@ -75,7 +75,11 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           if [ -z "$APPLE_CERTIFICATE" ]; then
-            echo "No APPLE_CERTIFICATE secret: building unsigned."
+            # Without a certificate, sign ad hoc ("-"). A completely unsigned app
+            # downloaded from the internet is reported as "damaged" on Apple Silicon;
+            # an ad-hoc signed one can be opened via System Settings > Privacy & Security.
+            echo "No APPLE_CERTIFICATE secret: signing ad hoc."
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
             exit 0
           fi
           {
